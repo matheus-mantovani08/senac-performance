@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SENAC PERFORMANCE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --dark:#06331F;
+    --green:#0E8C4B;
+    --green-light:#2ECC71;
+    --green-pale:#E6F7EC;
+    --cream:#F5FBF6;
+    --ink:#0B1F14;
+    --sub:#6B8477;
+    --line:#E4EEE7;
+    --gold:#F0A93A;
+    --silver:#AEB8B2;
+    --bronze:#D98A5C;
+    --blue:#3B82F6;
+    --orange:#F5871F;
+    --radius:18px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0; font-family:'Inter',sans-serif; color:var(--ink);
+    background:linear-gradient(180deg,#EAF1EC,#DCE6DF);
+    min-height:100vh; display:flex; align-items:center; justify-content:center; padding:28px 12px;
+  }
+  .display{font-family:'Anton',sans-serif; text-transform:uppercase; letter-spacing:.4px;}
+  svg.icon{width:20px; height:20px; stroke:currentColor; stroke-width:2; fill:none; stroke-linecap:round; stroke-linejoin:round; display:block;}
+
+  /* ---- PHONE FRAME ---- */
+  .phone{
+    width:390px; max-width:100%; height:830px; max-height:96vh;
+    background:#fff; border-radius:44px; box-shadow:0 30px 60px rgba(6,51,31,.28), 0 0 0 10px #0B1F14;
+    overflow:hidden; position:relative; display:flex; flex-direction:column;
+  }
+  .notch{
+    position:absolute; top:0; left:50%; transform:translateX(-50%); width:140px; height:26px;
+    background:#0B1F14; border-radius:0 0 16px 16px; z-index:20;
+  }
+
+  .app{flex:1; display:flex; flex-direction:column; min-height:0; position:relative;}
+  .screen{flex:1; display:none; flex-direction:column; min-height:0;}
+  .screen.active{display:flex;}
+  .scroll{flex:1; overflow-y:auto; padding:0 20px 20px; -ms-overflow-style:none; scrollbar-width:none;}
+  .scroll::-webkit-scrollbar{display:none;}
+
+  /* ---- HEADER ---- */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:38px 20px 14px; flex-shrink:0;
+  }
+  .topbar .left-icon, .topbar .avatar{
+    width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  }
+  .topbar .left-icon{color:var(--ink); cursor:pointer;}
+  .topbar .avatar{background:var(--green); color:#fff; font-weight:800; font-size:13px;}
+  .topbar .titles{text-align:center;}
+  .topbar .titles .brand{font-size:16px; letter-spacing:.3px; color:var(--dark);}
+  .topbar .titles .sub{font-family:'Inter'; font-size:9px; letter-spacing:2px; color:var(--sub); font-weight:700; text-transform:uppercase;}
+  .topbar h2{font-size:15px; letter-spacing:1px; color:var(--dark);}
+
+  /* ---- HOME ---- */
+  .db-banner{
+    display:none; align-items:center; gap:8px; background:#FFF4E5; border:1px solid #F5C979;
+    color:#8A5A00; font-size:11.5px; font-weight:600; padding:9px 12px; border-radius:12px; margin-bottom:12px;
+  }
+  .db-banner.show{display:flex;}
+  .loading-overlay{
+    position:absolute; inset:0; background:#fff; z-index:40; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:10px; color:var(--sub); font-size:13px; font-weight:600;
+  }
+  .loading-overlay.hide{display:none;}
+  .spinner{width:28px; height:28px; border:3px solid var(--green-pale); border-top-color:var(--green); border-radius:50%; animation:spin .8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  .greet-card{
+    background:linear-gradient(135deg,var(--green),#0B6E3C);
+    border-radius:var(--radius); padding:20px; color:#fff; margin-top:4px;
+    box-shadow:0 12px 24px rgba(14,140,75,.28);
+  }
+  .greet-card h3{font-family:'Inter'; font-weight:800; font-size:19px; margin:0 0 2px;}
+  .greet-card .school{font-size:12.5px; color:#CFEBDA; margin-bottom:10px;}
+  .level-row{display:flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700; color:#fff; margin-bottom:8px;}
+  .level-row svg{width:15px; height:15px; stroke:#FFD873; fill:#FFD873;}
+  .bar-track{height:7px; background:rgba(255,255,255,.28); border-radius:6px; overflow:hidden;}
+  .bar-fill{height:100%; background:#fff; border-radius:6px;}
+  .greet-card .next{font-size:11px; color:#CFEBDA; margin-top:8px;}
+
+  .stats-row{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin:16px 0;}
+  .stat-box{
+    background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px 8px; text-align:center;
+  }
+  .stat-box svg{stroke:var(--green); margin:0 auto 6px;}
+  .stat-box .num{font-family:'Anton',sans-serif; font-size:20px; color:var(--dark);}
+  .stat-box .lbl{font-size:10px; color:var(--sub); margin-top:2px;}
+
+  .section-label{font-size:12px; font-weight:800; letter-spacing:.5px; color:var(--sub); text-transform:uppercase; margin:18px 0 10px;}
+
+  .challenge-card{
+    display:flex; align-items:center; gap:12px; background:#fff; border:1px solid var(--line);
+    border-radius:14px; padding:13px; margin-bottom:10px;
+  }
+  .challenge-icon{
+    width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; color:#fff;
+  }
+  .challenge-body{flex:1; min-width:0;}
+  .challenge-body .t{font-weight:700; font-size:13.5px;}
+  .challenge-body .s{font-size:11.5px; color:var(--sub); margin:1px 0 6px;}
+  .mini-bar-track{height:5px; background:var(--line); border-radius:4px; overflow:hidden;}
+  .mini-bar-fill{height:100%; border-radius:4px;}
+  .challenge-frac{font-size:11px; color:var(--sub); font-weight:700; flex-shrink:0;}
+
+  /* ---- RANKING ---- */
+  .tabs{display:flex; gap:6px; margin:6px 0 16px; overflow-x:auto; padding-bottom:2px;}
+  .tabs::-webkit-scrollbar{display:none;}
+  .tab{
+    flex-shrink:0; padding:8px 14px; border-radius:20px; border:1px solid var(--line); background:#fff;
+    font-size:12.5px; font-weight:700; color:var(--sub); cursor:pointer; white-space:nowrap;
+  }
+  .tab.active{background:var(--green); color:#fff; border-color:var(--green);}
+
+  .podium{display:flex; align-items:flex-end; justify-content:center; gap:10px; margin-bottom:20px;}
+  .podium-item{text-align:center; width:92px;}
+  .podium-avatar{
+    width:52px; height:52px; border-radius:50%; margin:0 auto 6px; display:flex; align-items:center; justify-content:center;
+    color:#fff; font-weight:800; font-size:15px; border:3px solid #fff; box-shadow:0 4px 10px rgba(0,0,0,.12); position:relative;
+  }
+  .podium-item.first .podium-avatar{width:68px; height:68px; font-size:19px;}
+  .rank-badge{
+    position:absolute; top:-8px; right:-4px; width:22px; height:22px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; font-family:'Anton'; font-size:11px; color:#fff;
+    border:2px solid #fff;
+  }
+  .podium-item .nm{font-weight:700; font-size:12.5px; margin-top:2px;}
+  .podium-item .cl{font-size:10px; color:var(--sub);}
+  .podium-item .pt{font-family:'Anton'; font-size:13px; color:var(--dark); margin-top:2px;}
+
+  .rank-list{display:flex; flex-direction:column; gap:8px;}
+  .rank-row{
+    display:flex; align-items:center; gap:12px; background:#fff; border:1px solid var(--line);
+    border-radius:14px; padding:10px 14px;
+  }
+  .rank-row.me{background:var(--green-pale); border-color:var(--green-light);}
+  .rank-pos{width:18px; font-family:'Anton'; font-size:14px; color:var(--sub); text-align:center;}
+  .rank-avatar{
+    width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    color:#fff; font-weight:800; font-size:12px; flex-shrink:0;
+  }
+  .rank-info{flex:1; min-width:0;}
+  .rank-info .nm{font-weight:700; font-size:13.5px;}
+  .rank-info .cl{font-size:10.5px; color:var(--sub);}
+  .rank-pts{font-family:'Inter'; font-weight:800; font-size:13px; color:var(--dark); white-space:nowrap;}
+
+  /* ---- REGISTRAR ---- */
+  .field-label{font-size:12.5px; font-weight:800; color:var(--dark); margin:18px 0 10px;}
+  .activity-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .activity-opt{
+    border:1.5px solid var(--line); border-radius:14px; padding:16px 10px; text-align:center; cursor:pointer;
+    background:#fff; transition:.15s;
+  }
+  .activity-opt.sel{border-color:var(--green); background:var(--green-pale);}
+  .activity-opt svg{stroke:var(--dark); margin-bottom:8px;}
+  .activity-opt.sel svg{stroke:var(--green);}
+  .activity-opt .lbl{font-size:12.5px; font-weight:700;}
+
+  .stepper{
+    display:flex; align-items:center; justify-content:space-between; background:#fff; border:1px solid var(--line);
+    border-radius:14px; padding:6px 6px;
+  }
+  .stepper button{
+    width:38px; height:38px; border-radius:10px; border:none; background:var(--green-pale); color:var(--green);
+    font-size:19px; font-weight:800; cursor:pointer;
+  }
+  .stepper .val{font-weight:800; font-size:15px;}
+
+  select.loc{
+    width:100%; padding:13px 14px; border-radius:14px; border:1px solid var(--line); background:#fff;
+    font-family:'Inter'; font-size:14px; color:var(--ink);
+  }
+
+  input.foto-input{
+    width:100%; padding:11px 12px; border-radius:14px; border:1px dashed var(--green); background:var(--green-pale);
+    font-family:'Inter'; font-size:13px; color:var(--ink);
+  }
+  input.foto-input::file-selector-button{
+    border:none; background:var(--green); color:#fff; font-family:'Inter'; font-weight:700; font-size:12px;
+    padding:8px 12px; border-radius:10px; margin-right:10px; cursor:pointer;
+  }
+
+  .reg-btn{
+    width:100%; background:var(--green); color:#fff; border:none; padding:16px; border-radius:16px;
+    font-weight:800; font-size:14.5px; letter-spacing:.3px; margin-top:24px; cursor:pointer;
+  }
+  .reg-btn:disabled{opacity:.6; cursor:not-allowed;}
+
+  .timer-card{
+    background:var(--green-pale); border:1px solid var(--line); border-radius:var(--radius);
+    padding:26px 16px; text-align:center; margin-top:22px;
+  }
+  .timer-val{font-family:'Anton',sans-serif; font-size:50px; color:var(--dark); letter-spacing:1px; line-height:1.1;}
+  .timer-sub{font-size:12px; color:var(--sub); font-weight:600; margin-top:6px;}
+  .desc-btn{
+    width:100%; background:#fff; color:#E0503A; border:1px solid var(--line); padding:15px; border-radius:16px;
+    font-weight:800; font-size:14px; margin-top:12px; cursor:pointer;
+  }
+  .btn-foto{
+    display:inline-block; margin-top:2px; padding:4px 10px; border-radius:8px; background:var(--green-pale);
+    color:var(--green); font-size:11px; font-weight:800; text-decoration:none; cursor:pointer;
+  }
+
+  /* ---- AUTENTICAÇÃO (login / cadastro) ---- */
+  .auth-brand{text-align:center; padding:46px 0 26px;}
+  .auth-brand .sub{margin-top:2px;}
+  input.text-input{
+    width:100%; padding:13px 14px; border-radius:14px; border:1px solid var(--line); background:#fff;
+    font-family:'Inter'; font-size:14px; color:var(--ink); margin-bottom:14px;
+  }
+  .auth-erro{color:#E0503A; font-size:12px; font-weight:600; margin:-6px 0 10px; min-height:14px;}
+  .auth-switch{text-align:center; margin-top:18px; font-size:13px; color:var(--sub);}
+  .auth-switch .link{color:var(--green); font-weight:700; cursor:pointer;}
+  .hist-empty{text-align:center; color:var(--sub); font-size:13px; padding:40px 0;}
+  .flash-toast{
+    position:absolute; left:20px; right:20px; bottom:88px; background:var(--dark); color:#fff;
+    padding:12px 16px; border-radius:12px; font-size:13px; font-weight:600; text-align:center;
+    opacity:0; transform:translateY(8px); transition:.25s; pointer-events:none; z-index:30;
+  }
+  .flash-toast.show{opacity:1; transform:translateY(0);}
+  .flash-toast.erro{background:#E0503A;}
+
+  /* ---- PERFIL ---- */
+  .profile-head{text-align:center; padding:8px 0 6px;}
+  .big-avatar{
+    width:84px; height:84px; border-radius:50%; margin:0 auto 12px; background:var(--green); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-family:'Anton'; font-size:28px;
+    box-shadow:0 10px 20px rgba(14,140,75,.3);
+  }
+  .profile-head .nm{font-weight:800; font-size:19px;}
+  .profile-head .sc{font-size:12.5px; color:var(--sub); margin:2px 0 10px;}
+  .level-pill{
+    display:inline-flex; align-items:center; gap:6px; background:var(--green-pale); color:var(--green);
+    padding:6px 14px; border-radius:20px; font-weight:700; font-size:12px;
+  }
+  .level-pill svg{width:14px; height:14px; stroke:var(--green);}
+
+  .menu-list{margin-top:22px; display:flex; flex-direction:column; border-top:1px solid var(--line);}
+  .menu-item{
+    display:flex; align-items:center; gap:12px; padding:15px 4px; border-bottom:1px solid var(--line); cursor:pointer;
+  }
+  .menu-item svg{stroke:var(--dark);}
+  .menu-item span{flex:1; font-weight:600; font-size:14px;}
+  .menu-item .chev{stroke:var(--sub); width:16px; height:16px;}
+  .menu-item.danger span, .menu-item.danger svg{color:#E0503A; stroke:#E0503A;}
+
+  /* ---- BOTTOM NAV ---- */
+  .bottom-nav{
+    flex-shrink:0; display:flex; align-items:center; justify-content:space-around;
+    padding:10px 12px 22px; border-top:1px solid var(--line); background:#fff; position:relative;
+  }
+  .nav-btn{
+    background:none; border:none; display:flex; flex-direction:column; align-items:center; gap:3px;
+    color:var(--sub); font-size:9.5px; font-weight:700; cursor:pointer; padding:4px 10px;
+  }
+  .nav-btn.active{color:var(--green);}
+  .nav-btn.fab{position:relative; top:-14px;}
+  .nav-btn.fab .fab-circle{
+    width:48px; height:48px; border-radius:50%; background:var(--green); display:flex; align-items:center; justify-content:center;
+    color:#fff; box-shadow:0 8px 16px rgba(14,140,75,.4); margin-bottom:2px;
+  }
+  .nav-btn.fab span{color:transparent; height:0;}
+
+
+  /* ---- FEED ---- */
+  .feed-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px;}
+  .feed-item{position:relative; padding:0; border:none; border-radius:12px; overflow:hidden; aspect-ratio:3/4; background:var(--green-pale); cursor:pointer;}
+  .feed-item img{width:100%; height:100%; object-fit:cover; display:block;}
+  .feed-cap{position:absolute; left:0; right:0; bottom:0; padding:22px 8px 7px; background:linear-gradient(transparent,rgba(0,0,0,.62)); color:#fff; display:flex; flex-direction:column; text-align:left; font-size:10px; line-height:1.3;}
+  .feed-cap b{font-size:11.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .feed-msg{text-align:center; color:var(--sub); font-size:12px; padding:16px 0;}
+  .lightbox{position:absolute; inset:0; z-index:50; background:rgba(0,0,0,.92); display:none; flex-direction:column; align-items:center; justify-content:center; padding:44px 14px 20px;}
+  .lightbox.show{display:flex;}
+  .lightbox img{max-width:100%; max-height:78%; object-fit:contain; border-radius:10px;}
+  .lightbox .lb-info{color:#fff; text-align:center; margin-top:12px; font-size:12.5px;}
+  .lightbox .lb-info b{display:block; font-size:14px; margin-bottom:2px;}
+  .lightbox .lb-close{position:absolute; top:38px; right:14px; background:rgba(255,255,255,.2); color:#fff; border:none; width:36px; height:36px; border-radius:50%; cursor:pointer; font-size:18px;}
+
+  /* ---- TERMOS ---- */
+  .termos-box{padding:4px 2px 10px; font-size:13px; line-height:1.55; color:var(--ink);}
+  .termos-box .termos-titulo{font-family:'Inter'; font-weight:800; font-size:16px; margin:6px 0 4px; color:var(--dark);}
+  .termos-box h4{font-size:13.5px; font-weight:800; color:var(--dark); margin:18px 0 6px;}
+  .termos-box p{margin:0 0 8px;}
+  .termos-box ul{margin:0 0 8px; padding-left:20px;}
+  .termos-box li{margin-bottom:4px;}
+  .aceite-row{display:flex; align-items:flex-start; gap:10px; margin:2px 0 12px; font-size:12.5px; color:var(--ink); line-height:1.45;}
+  .aceite-row input{width:18px; height:18px; margin:1px 0 0; accent-color:var(--green); flex-shrink:0;}
+  .aceite-row .link{color:var(--green); font-weight:700; cursor:pointer; text-decoration:underline;}
+
+  /* ---- CÂMERA ---- */
+  .camera-modal{position:absolute; inset:0; background:#000; z-index:45; display:none; flex-direction:column;}
+  .camera-modal.show{display:flex;}
+  .cam-top{display:flex; align-items:center; justify-content:space-between; padding:38px 16px 10px; color:#fff; font-weight:800; font-size:14px;}
+  .cam-x{background:none; border:none; color:#fff; font-family:'Inter'; font-weight:700; font-size:13px; cursor:pointer;}
+  .cam-stage{flex:1; min-height:0; position:relative; background:#000; display:flex; align-items:center; justify-content:center;}
+  .cam-stage video, .cam-stage img{width:100%; height:100%; object-fit:contain;}
+  .cam-gps{position:absolute; left:12px; right:12px; top:10px; background:rgba(0,0,0,.6); color:#fff; font-size:12px; font-weight:600; padding:7px 10px; border-radius:10px; text-align:center;}
+  .cam-gps.ok{background:rgba(14,140,75,.85);}
+  .cam-gps.erro{background:rgba(224,80,58,.9);}
+  .cam-msg{color:#fff; text-align:center; font-size:12.5px; font-weight:600; min-height:18px; padding:8px 16px 0;}
+  .cam-msg.erro{color:#FF9D8C;}
+  .cam-bar{display:flex; align-items:center; justify-content:center; gap:12px; padding:12px 20px 28px;}
+  .shutter{width:68px; height:68px; border-radius:50%; border:4px solid #fff; background:rgba(255,255,255,.3); padding:0; cursor:pointer;}
+  .cam-btn{flex:1; background:var(--green); color:#fff; border:none; border-radius:14px; padding:15px; font-family:'Inter'; font-weight:800; font-size:14px; cursor:pointer;}
+  .cam-btn.sec{flex:0 0 110px; background:#2a2a2a;}
+  .cam-btn:disabled{opacity:.6; cursor:not-allowed;}
+
+  /* ---- CONQUISTAS ---- */
+  .conq-nota{font-size:11px; color:var(--sub); margin:10px 2px 4px;}
+  .conq-card.bloq .challenge-icon{background:#C9D6CE !important;}
+  .conq-card.bloq .challenge-body .t{color:var(--sub);}
+  .conq-check{width:24px; height:24px; border-radius:50%; background:var(--green); display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .conq-check svg{width:14px; height:14px; stroke:#fff; stroke-width:3;}
+
+  @media(max-width:460px){
+    body{padding:0;}
+    .phone{width:100%; height:100vh; max-height:100vh; border-radius:0; box-shadow:none;}
+    .notch{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="notch"></div>
+  <div class="app">
+
+    <div class="loading-overlay" id="loadingOverlay">
+      <div class="spinner"></div>
+      <div>Carregando dados...</div>
+    </div>
+
+    <!-- HOME -->
+    <div class="screen active" id="screen-home">
+      <div class="topbar">
+        <div class="left-icon" onclick="goScreen('perfil')"><svg class="icon" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></div>
+        <div class="titles">
+          <div class="brand display">SENAC</div>
+          <div class="sub">PERFORMANCE</div>
+        </div>
+        <div class="avatar">PE</div>
+      </div>
+      <div class="scroll">
+        <div class="db-banner" id="dbBanner">⚠️ Modo demonstração — sem banco conectado. Os dados não são salvos. Veja o comentário CONFIGURAÇÃO DO SUPABASE no código.</div>
+        <div class="greet-card">
+          <h3 id="greetName">Olá, Pedro!</h3>
+          <div class="school">EMED Senac Campinas</div>
+          <div class="level-row">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M8.21 13.89L7 22l5-3 5 3-1.21-8.11"/></svg>
+            <span id="levelLabel">Atleta Nível 1</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="levelBar" style="width:0%"></div></div>
+          <div class="next" id="nextLevel">Faltam 100 pontos para o nível 2</div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <div class="num" id="activitiesNum">0</div>
+            <div class="lbl">Atividades</div>
+          </div>
+          <div class="stat-box">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 01-10 0V4z"/><path d="M5 4H3v2a4 4 0 004 4M19 4h2v2a4 4 0 01-4 4"/></svg>
+            <div class="num" id="rankNum">-</div>
+            <div class="lbl">No ranking</div>
+          </div>
+        </div>
+
+        <div class="section-label">Desafios ativos</div>
+
+        <div class="challenge-card">
+          <div class="challenge-icon" style="background:var(--green);">
+            <svg class="icon" viewBox="0 0 24 24" style="stroke:#fff;"><circle cx="13" cy="4" r="2"/><path d="M10.5 21l2-6 2 2 3 6M9 21l2-9-3-3-3 3M4 12l4-3 3 2 4-1"/></svg>
+          </div>
+          <div class="challenge-body">
+            <div class="t" id="marathonTitle">Maratona do Mês</div>
+            <div class="s" id="marathonLabel">Corra 30km esse mês</div>
+            <div class="mini-bar-track"><div class="mini-bar-fill" id="marathonBar" style="width:0%; background:var(--green);"></div></div>
+          </div>
+          <div class="challenge-frac" id="marathonFrac">0 / 30 km</div>
+        </div>
+
+        <div class="challenge-card">
+          <div class="challenge-icon" style="background:var(--blue);">
+            <svg class="icon" viewBox="0 0 24 24" style="stroke:#fff;"><rect x="2" y="9" width="3" height="6" rx="1"/><rect x="19" y="9" width="3" height="6" rx="1"/><rect x="5" y="10" width="2" height="4"/><rect x="17" y="10" width="2" height="4"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+          </div>
+          <div class="challenge-body">
+            <div class="t">Força Total</div>
+            <div class="s">8 treinos de musculação no mês</div>
+            <div class="mini-bar-track"><div class="mini-bar-fill" id="forceBar" style="width:0%; background:var(--blue);"></div></div>
+          </div>
+          <div class="challenge-frac" id="forceFrac">0/8</div>
+        </div>
+
+        <div class="challenge-card">
+          <div class="challenge-icon" style="background:var(--orange);">
+            <svg class="icon" viewBox="0 0 24 24" style="stroke:#fff;"><circle cx="12" cy="12" r="9"/><path d="M12 7l3 2-1 4h-4l-1-4z"/><path d="M12 3v4M6 6l3 3M18 6l-3 3"/></svg>
+          </div>
+          <div class="challenge-body">
+            <div class="t">Futebol em Turma</div>
+            <div class="s">Participe de 3 peladas no mês</div>
+            <div class="mini-bar-track"><div class="mini-bar-fill" id="soccerBar" style="width:0%; background:var(--orange);"></div></div>
+          </div>
+          <div class="challenge-frac" id="soccerFrac">0/3</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RANKING -->
+    <div class="screen" id="screen-ranking">
+      <div class="topbar">
+        <div class="left-icon" onclick="goScreen('home')"><svg class="icon" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
+        <h2>RANKING</h2>
+        <div class="avatar">PE</div>
+      </div>
+      <div class="scroll">
+        <div class="tabs" id="tabs"></div>
+        <div class="podium" id="podium"></div>
+        <div class="rank-list" id="rankList"></div>
+      </div>
+    </div>
+
+    <!-- REGISTRAR -->
+    <div class="screen" id="screen-registrar">
+      <div class="topbar">
+        <div class="left-icon" onclick="goScreen('home')"><svg class="icon" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
+        <h2>REGISTRAR ATIVIDADE</h2>
+        <div class="avatar">PE</div>
+      </div>
+      <div class="scroll" style="position:relative;">
+        <div class="field-label">Tipo de atividade</div>
+        <div class="activity-grid" id="activityGrid"></div>
+
+        <div class="field-label" style="display:none;">Duração</div>
+        <div class="stepper" style="display:none;">
+          <button onclick="changeDuration(-5)">–</button>
+          <div class="val" id="durationVal">45 minutos</div>
+          <button onclick="changeDuration(5)">+</button>
+        </div>
+
+        <div class="field-label">Local</div>
+        <select class="loc" id="locSelect">
+          <option>Quadra do Senac</option>
+          <option>Pista de corrida</option>
+          <option>Academia do campus</option>
+          <option>Fora da escola</option>
+        </select>
+
+        <div class="timer-card" id="timerCard" style="display:none;">
+          <div class="timer-val" id="timerVal">00:00:00</div>
+          <div class="timer-sub" id="timerSub">Cronômetro em andamento</div>
+        </div>
+
+        <button class="reg-btn" id="iniciarBtn" onclick="iniciarCronometro()">Iniciar atividade</button>
+        <button class="reg-btn" id="finalizarBtn" style="display:none;" onclick="finalizarCronometro()">Finalizar atividade</button>
+        <button class="reg-btn" id="comprovarBtn" style="display:none;" onclick="abrirCamera()">Comprovar atividade</button>
+        <button class="desc-btn" id="descartarBtn" style="display:none;" onclick="descartarAtividade()">Descartar</button>
+        <div class="flash-toast" id="flashToast"></div>
+      </div>
+    </div>
+
+    <!-- PERFIL -->
+    <div class="screen" id="screen-perfil">
+      <div class="topbar">
+        <div style="width:36px;"></div>
+        <h2>PERFIL</h2>
+        <div class="avatar">PE</div>
+      </div>
+      <div class="scroll">
+        <div class="profile-head">
+          <div class="big-avatar">PE</div>
+          <div class="nm" id="profileNome">Pedro</div>
+          <div class="sc" id="profileEscola">EMED Senac Campinas</div>
+          <div class="level-pill">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M8.21 13.89L7 22l5-3 5 3-1.21-8.11"/></svg>
+            <span id="perfilLevel">Atleta Nível 1</span>
+          </div>
+        </div>
+        <div class="menu-list">
+          <div class="menu-item" onclick="goScreen('historico')"><svg class="icon" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg><span>Histórico de atividades</span><svg class="icon chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+          <div class="menu-item" onclick="goScreen('conquistas')"><svg class="icon" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 01-10 0V4z"/><path d="M5 4H3v2a4 4 0 004 4M19 4h2v2a4 4 0 01-4 4"/></svg><span>Conquistas</span><svg class="icon chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+          <div class="menu-item danger" style="border-bottom:none;" onclick="sair()"><svg class="icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Sair da conta</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FEED -->
+    <div class="screen" id="screen-feed">
+      <div class="topbar">
+        <div class="left-icon" onclick="goScreen('home')"><svg class="icon" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
+        <h2>FEED</h2>
+        <div class="avatar">PE</div>
+      </div>
+      <div class="scroll" id="feedScroll">
+        <div class="feed-grid" id="feedGrid"></div>
+        <div class="feed-msg" id="feedMsg"></div>
+        <div id="feedSentinel" style="height:1px;"></div>
+      </div>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="screen" id="screen-login">
+      <div class="scroll">
+        <div class="auth-brand">
+          <div class="brand display" style="font-size:26px; text-align:center; color:var(--dark);">SENAC</div>
+          <div class="sub" style="text-align:center;">PERFORMANCE</div>
+        </div>
+        <div class="field-label" style="margin-top:0;">E-mail</div>
+        <input type="email" class="text-input" id="loginEmail" placeholder="seuemail@exemplo.com" autocomplete="email">
+        <div class="field-label">Senha</div>
+        <input type="password" class="text-input" id="loginSenha" placeholder="••••••••" autocomplete="current-password">
+        <div class="auth-erro" id="loginErro"></div>
+        <button class="reg-btn" style="margin-top:6px;" onclick="fazerLogin()">Entrar</button>
+        <div class="auth-switch">Não tem conta? <span class="link" onclick="goScreen('cadastro')">Criar conta</span></div>
+      </div>
+    </div>
+
+    <!-- CADASTRO -->
+    <div class="screen" id="screen-cadastro">
+      <div class="scroll">
+        <div class="auth-brand">
+          <div class="brand display" style="font-size:26px; text-align:center; color:var(--dark);">SENAC</div>
+          <div class="sub" style="text-align:center;">PERFORMANCE</div>
+        </div>
+        <div class="field-label" style="margin-top:0;">Nome completo</div>
+        <input type="text" class="text-input" id="cadNome" placeholder="Seu nome completo" autocomplete="name">
+        <div class="field-label">E-mail</div>
+        <input type="email" class="text-input" id="cadEmail" placeholder="seuemail@exemplo.com" autocomplete="email">
+        <div class="field-label">Data de nascimento</div>
+        <input type="date" class="text-input" id="cadNascimento">
+        <div class="field-label">Escola</div>
+        <input type="text" class="text-input" id="cadEscola" placeholder="Ex: EMED Senac Campinas" value="EMED Senac Campinas">
+        <div class="field-label">Turma</div>
+        <select class="loc" id="cadTurma" style="margin-bottom:14px;">
+          <option value="">Selecione a turma</option>
+          <option value="1º Ano A">1º Ano A</option>
+          <option value="1º Ano B">1º Ano B</option>
+          <option value="2º Ano A">2º Ano A</option>
+          <option value="2º Ano B">2º Ano B</option>
+          <option value="3º Ano A">3º Ano A</option>
+          <option value="3º Ano B">3º Ano B</option>
+        </select>
+        <div class="field-label">Senha</div>
+        <input type="password" class="text-input" id="cadSenha" placeholder="Mínimo 6 caracteres" autocomplete="new-password">
+        <div class="field-label">Confirmar senha</div>
+        <input type="password" class="text-input" id="cadConfirmar" placeholder="Repita a senha" autocomplete="new-password">
+        <label class="aceite-row">
+          <input type="checkbox" id="cadAceite">
+          <span>Li e concordo com os <span class="link" onclick="event.preventDefault(); goScreen('termos')">Termos de Uso, Responsabilidade e Uso de Dados</span>.</span>
+        </label>
+        <div class="auth-erro" id="cadErro"></div>
+        <button class="reg-btn" style="margin-top:6px;" onclick="criarConta()">Criar conta</button>
+        <div class="auth-switch">Já tem conta? <span class="link" onclick="goScreen('login')">Entrar</span></div>
+      </div>
+    </div>
+
+    <!-- TERMOS -->
+    <div class="screen" id="screen-termos">
+      <div class="topbar">
+        <div class="left-icon" onclick="goScreen('cadastro')"><svg class="icon" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
+        <h2>TERMOS DE USO</h2>
+        <div style="width:36px;"></div>
+      </div>
+      <div class="scroll">
+        <div class="termos-box">
+          <h3 class="termos-titulo">TERMOS DE USO, RESPONSABILIDADE E USO DE DADOS</h3>
+          <p><strong>Última atualização: outubro de 2026</strong></p>
+          <p>Ao utilizar o aplicativo, o usuário declara que leu e concorda com estes Termos de Uso, Responsabilidade e Uso de Dados.</p>
+          <h4>1. Sobre o aplicativo</h4>
+          <p>O aplicativo tem como objetivo registrar atividades físicas realizadas pelos usuários, permitindo o acompanhamento dos treinos e a participação em rankings de atividades físicas.</p>
+          <p>Para ajudar a comprovar que uma atividade foi realmente realizada, o aplicativo poderá permitir que o usuário tire e envie uma fotografia relacionada à atividade. A fotografia poderá ser exibida para outros usuários dentro do aplicativo, conforme as regras de publicação da plataforma.</p>
+          <h4>2. Dados coletados</h4>
+          <p>Para o funcionamento do aplicativo, poderão ser coletados:</p>
+          <ul>
+          <li>Nome e informações de perfil;</li>
+          <li>E-mail e informações necessárias para criação da conta;</li>
+          <li>Dados relacionados às atividades físicas, como tipo de atividade, duração, distância e desempenho;</li>
+          <li>Fotografias enviadas pelo usuário para comprovação das atividades;</li>
+          <li>Dados de localização relacionados ao momento e ao local da atividade;</li>
+          <li>Data e horário em que a atividade foi realizada ou registrada.</li>
+          </ul>
+          <p>A localização poderá ser utilizada para verificar se a fotografia e a atividade estão associadas a um local compatível com o registro realizado pelo usuário.</p>
+          <h4>3. Uso da fotografia</h4>
+          <p>A fotografia enviada pelo usuário poderá ser utilizada como forma de comprovação da realização da atividade física.</p>
+          <p>Ao enviar uma fotografia, o usuário autoriza sua utilização dentro do aplicativo para essa finalidade, incluindo sua exibição para outros usuários quando a atividade for publicada no ranking ou no espaço de atividades.</p>
+          <p>O usuário é responsável por garantir que possui autorização para enviar a fotografia e que ela não contém conteúdo ilegal, ofensivo ou que viole os direitos de outras pessoas.</p>
+          <h4>4. Uso da localização</h4>
+          <p>O aplicativo poderá solicitar acesso à localização do dispositivo para registrar o local aproximado ou exato em que uma atividade foi realizada.</p>
+          <p>A localização será utilizada principalmente para auxiliar na verificação da atividade e reduzir tentativas de registrar atividades que não foram realizadas.</p>
+          <p>A localização não deverá ser utilizada para finalidades diferentes das informadas ao usuário sem a devida informação e, quando necessário, autorização.</p>
+          <h4>5. Publicação das atividades</h4>
+          <p>Ao registrar uma atividade, determinadas informações poderão ser exibidas para outros usuários, como nome ou identificação do usuário, tipo de atividade, duração, distância, data, horário, fotografia e informações relacionadas à localização, conforme as funcionalidades e configurações do aplicativo.</p>
+          <p>O usuário deverá ter ciência de que informações publicadas em áreas visíveis a outros usuários poderão ser visualizadas por essas pessoas.</p>
+          <h4>6. Ranking e atividades</h4>
+          <p>O ranking é baseado nos dados das atividades registradas no aplicativo e tem como objetivo incentivar a prática de atividades físicas e permitir a comparação de desempenho entre os participantes.</p>
+          <p>O usuário é responsável por registrar informações verdadeiras sobre suas atividades.</p>
+          <p>Não é permitido utilizar fotografias falsas, localização falsificada, dados manipulados ou qualquer outro método para registrar uma atividade que não tenha sido realizada.</p>
+          <p>Caso sejam identificadas irregularidades, a atividade poderá ser removida do ranking e a conta poderá sofrer limitações ou suspensão.</p>
+          <h4>7. Responsabilidade do usuário</h4>
+          <p>O aplicativo não substitui a orientação de profissionais de educação física, médicos ou outros profissionais da área da saúde.</p>
+          <p>Cada usuário é responsável por avaliar suas próprias condições antes de realizar qualquer atividade física e por escolher exercícios adequados às suas capacidades.</p>
+          <p>O aplicativo não garante que uma atividade física seja segura ou adequada para determinado usuário.</p>
+          <h4>8. Proteção e armazenamento dos dados</h4>
+          <p>Os dados coletados serão armazenados e tratados com medidas de segurança destinadas a evitar acesso, alteração, divulgação ou uso não autorizado.</p>
+          <p>As fotografias e informações de localização poderão ser armazenadas pelo período necessário para cumprir as finalidades apresentadas nestes termos e para o funcionamento do aplicativo.</p>
+          <p>Nenhum sistema conectado à internet pode garantir segurança absoluta contra todos os tipos de falhas, ataques ou acessos não autorizados.</p>
+          <h4>9. Compartilhamento dos dados</h4>
+          <p>Os dados pessoais do usuário não deverão ser vendidos ou compartilhados com terceiros para finalidades incompatíveis com as apresentadas nestes termos.</p>
+          <p>Alguns dados poderão ser processados por serviços necessários ao funcionamento do aplicativo, como serviços de autenticação, banco de dados, armazenamento de arquivos e hospedagem.</p>
+          <p>Quando necessário, esses serviços deverão possuir medidas adequadas de segurança e proteção de dados.</p>
+          <h4>10. Exclusão da conta e dos dados</h4>
+          <p>O usuário poderá solicitar a exclusão de sua conta e dos dados associados, observadas as situações em que a manutenção de determinadas informações seja necessária para cumprimento de obrigações legais ou outras hipóteses permitidas pela legislação.</p>
+          <p>A exclusão da conta poderá resultar na remoção das atividades, fotografias e demais informações associadas ao perfil, conforme o funcionamento do aplicativo.</p>
+          <h4>11. Alterações nos termos</h4>
+          <p>Estes termos poderão ser atualizados para acompanhar mudanças no aplicativo, nas funcionalidades disponíveis ou na legislação aplicável.</p>
+          <p>Quando houver alterações relevantes, os usuários deverão ser informados de forma adequada.</p>
+          <h4>12. Aceitação</h4>
+          <p>Ao criar uma conta ou utilizar o aplicativo, o usuário confirma que leu, compreendeu e concorda com estes Termos de Uso, Responsabilidade e Uso de Dados.</p>
+          <p>Caso não concorde com algum dos termos, o usuário deverá deixar de utilizar o aplicativo.</p>
+          <h4>13. Legislação aplicável</h4>
+          <p>Este documento deverá ser interpretado de acordo com a legislação brasileira aplicável, incluindo a <strong>Lei Geral de Proteção de Dados Pessoais (LGPD – Lei nº 13.709/2018)</strong> e demais normas relacionadas à proteção de dados e aos direitos dos usuários.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONQUISTAS -->
+    <div class="screen" id="screen-conquistas">
+      <div class="topbar">
+        <div class="left-icon" onclick="goScreen('perfil')"><svg class="icon" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
+        <h2>CONQUISTAS</h2>
+        <div class="avatar">PE</div>
+      </div>
+      <div class="scroll">
+        <div class="greet-card" id="conqResumo"></div>
+        <div class="conq-nota">A distância de corrida é estimada pelo tempo (10 min = 1 km), igual aos desafios da tela inicial.</div>
+        <div id="conqLista"></div>
+      </div>
+    </div>
+
+    <!-- HISTORICO -->
+    <div class="screen" id="screen-historico">
+      <div class="topbar">
+        <div class="left-icon" onclick="goScreen('perfil')"><svg class="icon" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
+        <h2>HISTÓRICO</h2>
+        <div class="avatar">PE</div>
+      </div>
+      <div class="scroll" id="historicoList"></div>
+    </div>
+
+    <!-- CÂMERA DE COMPROVAÇÃO -->
+    <div class="camera-modal" id="cameraModal">
+      <div class="cam-top"><span>Comprovar atividade</span><button class="cam-x" onclick="fecharCamera()">Cancelar</button></div>
+      <div class="cam-stage">
+        <video id="camVideo" playsinline muted autoplay></video>
+        <img id="camPreview" alt="Prévia da foto" style="display:none;">
+        <div class="cam-gps" id="camGps">Obtendo localização...</div>
+      </div>
+      <div class="cam-msg" id="camMsg"></div>
+      <div class="cam-bar" id="camBarLive"><button class="shutter" onclick="tirarFoto()" aria-label="Tirar foto"></button></div>
+      <div class="cam-bar" id="camBarPreview" style="display:none;">
+        <button class="cam-btn sec" onclick="refazerFoto()">Refazer</button>
+        <button class="cam-btn" id="camEnviar" onclick="registerActivity()">Enviar comprovação</button>
+      </div>
+    </div>
+
+    <!-- FOTO EM TAMANHO MAIOR -->
+    <div class="lightbox" id="lightbox" onclick="if(event.target===this) fecharFoto()">
+      <button class="lb-close" onclick="fecharFoto()" aria-label="Fechar">✕</button>
+      <img id="lbImg" alt="">
+      <div class="lb-info"><b id="lbNome"></b><span id="lbInfo"></span></div>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <div class="bottom-nav">
+      <button class="nav-btn active" data-s="home" onclick="goScreen('home')">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Início
+      </button>
+      <button class="nav-btn" data-s="ranking" onclick="goScreen('ranking')">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 01-10 0V4z"/><path d="M5 4H3v2a4 4 0 004 4M19 4h2v2a4 4 0 01-4 4"/></svg>
+        Ranking
+      </button>
+      <button class="nav-btn fab" data-s="registrar" onclick="goScreen('registrar')">
+        <div class="fab-circle"><svg class="icon" viewBox="0 0 24 24" style="stroke:#fff;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+        <span>Add</span>
+      </button>
+      <button class="nav-btn" data-s="feed" onclick="goScreen('feed')">
+        <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        Feed
+      </button>
+      <button class="nav-btn" data-s="perfil" onclick="goScreen('perfil')">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Perfil
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<script type="module">
+  // =====================================================================
+  // CONFIGURAÇÃO DO SUPABASE — É SÓ AQUI QUE VOCÊ PRECISA MEXER
+  // =====================================================================
+  // 1. Acesse https://supabase.com, crie um projeto (grátis, sem cartão).
+  // 2. No SQL Editor, rode o script das tabelas (alunos e desafios).
+  // 3. Em Authentication > Sign In / Providers > Email, desative "Confirm email".
+  // 4. Em Project Settings > API, copie a "Project URL" e a chave "anon public"
+  //    e cole nas duas constantes abaixo.
+  // 5. Salve e abra de novo: o banner amarelo de "modo demonstração" some.
+  // =====================================================================
+  const SUPABASE_URL = "https://mrmmyljzafonblcqsqzn.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_TC5h0d7CeH8hwyppvCwkkA_Su7ta4Ud";
+
+  let sb = null;
+  let useFirebase = false; // só o nome ficou; significa "banco conectado"
+
+  try {
+    if (!SUPABASE_URL.startsWith("COLE_AQUI")) {
+      const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+      sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+      useFirebase = true;
+    }
+  } catch (e) {
+    console.warn("Não deu para conectar ao Supabase, seguindo em modo demonstração:", e);
+    useFirebase = false;
+  }
+
+  // converte uma linha da tabela "alunos" no formato usado pelo app
+  function linhaParaAluno(d){
+    return {
+      turma: d.turma || "", escola: d.escola || "EMED Senac Campinas",
+      color: d.color || "#0E8C4B",
+      corrida: d.corrida || 0, musculacao: d.musculacao || 0, outros: d.outros || 0,
+      pontos: d.pontos || 0, atividades: d.atividades || [],
+      email: d.email || "", nascimento: d.nascimento || "",
+    };
+  }
+
+  // transforma "Ana N." em "ana_n" (usado só no modo demonstração)
+  function slug(nome){
+    return nome.toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "_");
+  }
+
+  // ---------- estado ----------
+  const CATS = { geral:"Geral", corrida:"Corrida", musculacao:"Musculação", outros:"Esportes" };
+  let activeTab = "geral";
+  // ME é definido dinamicamente após o login (pelo ID do usuário no Supabase Auth).
+  let ME = null;
+  let meDocId = null; // id da linha do aluno logado na tabela "alunos" (= id do Supabase Auth)
+
+  // usado somente se o banco não puder ser conectado: guarda contas criadas
+  // nesta sessão em memória (nunca em localStorage), só para o app continuar funcionando
+  const contasDemo = {};
+
+  // dados usados só se NÃO houver banco conectado (modo demonstração)
+  const seedStudents = {
+    "Ana N.":     { turma:"3º Ano TI",  corrida:1900, musculacao:400,  outros:600,  color:"#F0A93A" },
+    "Lucas M.":   { turma:"2º Ano TI",  corrida:1100, musculacao:900,  outros:1200, color:"#AEB8B2" },
+    "Gabriel S.": { turma:"2º Ano ADM", corrida:1600, musculacao:700,  outros:500,  color:"#D98A5C" },
+    "Mariana C.": { turma:"3º Ano TI",  corrida:900,  musculacao:600,  outros:680,  color:"#3B82F6" },
+    "Rafael F.":  { turma:"2º Ano ADM", corrida:640,  musculacao:500,  outros:500,  color:"#E0503A" },
+    "Julia S.":   { turma:"1º Ano TI",  corrida:520,  musculacao:520,  outros:480,  color:"#9B59B6" },
+    "Thiago K.":  { turma:"3º Ano ADM", corrida:490,  musculacao:400,  outros:500,  color:"#0E8C4B" },
+    "Diego A.":   { turma:"EMED",       corrida:440,  musculacao:400,  outros:400,  color:"#0E8C4B" },
+    "Carla M.":   { turma:"2º Ano TI",  corrida:400,  musculacao:350,  outros:350,  color:"#F5871F" },
+    "Bruno R.":   { turma:"1º Ano ADM", corrida:330,  musculacao:330,  outros:320,  color:"#3B82F6" },
+  };
+
+  let students = {};
+  // Nível, sequência e desafios NÃO ficam mais guardados como números soltos:
+  // são calculados a partir das atividades de cada aluno (students[ME].atividades),
+  // então cada pessoa vê o seu próprio progresso.
+  let marathonKm = 0;
+  const marathonGoal = 30;
+  let forceCount = 0;
+  const forceGoal = 8;
+  let soccerCount = 0;
+  const soccerGoal = 3;
+
+  let selectedActivity = "corrida";
+  let duration = 45;
+  let enviandoAtividade = false; // evita duplo clique durante o upload da foto
+  let cronoEstado = "parado";    // "parado" | "rodando" | "finalizado"
+  let cronoInicio = 0, cronoFim = 0, cronoTimer = null;
+
+  const ACTS = [
+    { key:"corrida", label:"Corrida", cat:"corrida", icon:'<circle cx="13" cy="4" r="2"/><path d="M10.5 21l2-6 2 2 3 6M9 21l2-9-3-3-3 3M4 12l4-3 3 2 4-1"/>' },
+    { key:"musculacao", label:"Musculação", cat:"musculacao", icon:'<rect x="2" y="9" width="3" height="6" rx="1"/><rect x="19" y="9" width="3" height="6" rx="1"/><rect x="5" y="10" width="2" height="4"/><rect x="17" y="10" width="2" height="4"/><line x1="7" y1="12" x2="17" y2="12"/>' },
+    { key:"futebol", label:"Futebol", cat:"outros", icon:'<circle cx="12" cy="12" r="9"/><path d="M12 7l3 2-1 4h-4l-1-4z"/><path d="M12 3v4M6 6l3 3M18 6l-3 3"/>' },
+    { key:"ciclismo", label:"Ciclismo", cat:"outros", icon:'<circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6a1 1 0 100-2 1 1 0 000 2zM12 17.5V14l-3-3 4-3 2 3h3"/>' },
+    { key:"volei", label:"Vôlei", cat:"outros", icon:'<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 016 15M12 3a9 9 0 00-6 15M3 12h18"/>' },
+    { key:"outros", label:"Outros", cat:"outros", icon:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>' },
+  ];
+
+  function initials(nome){ return nome.split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase(); }
+  function totalPts(s){ return (s.corrida||0) + (s.musculacao||0) + (s.outros||0); }
+
+  // ---------- carregar os dados do Supabase ----------
+  async function carregarAlunos(){
+    if(!useFirebase){
+      const meuRegistroAtual = ME ? students[ME] : null;
+      students = JSON.parse(JSON.stringify(seedStudents));
+      if(ME && meuRegistroAtual) students[ME] = meuRegistroAtual;
+      return;
+    }
+    const { data, error } = await sb.from('alunos').select('*');
+    if(error) throw error;
+    students = {};
+    (data || []).forEach(d => { if(d.nome) students[d.nome] = linhaParaAluno(d); });
+  }
+
+  // busca (na tabela "alunos") a linha do usuário autenticado, usando o id do
+  // Supabase Auth — é assim que o sistema sabe quem é o aluno logado.
+  async function carregarPerfilLogado(user){
+    let { data } = await sb.from('alunos').select('*').eq('id', user.id).maybeSingle();
+    if(!data){
+      // primeiro login: cria o perfil com os dados guardados no cadastro
+      const m = user.user_metadata || {};
+      const novo = {
+        id: user.id, nome: m.nome || user.email, email: user.email,
+        nascimento: m.nascimento || null, escola: m.escola || "EMED Senac Campinas",
+        turma: m.turma || "", color: "#0E8C4B",
+        corrida: 0, musculacao: 0, outros: 0, pontos: 0, atividades: []
+      };
+      const r = await sb.from('alunos').insert(novo).select().single();
+      data = r.data;
+      if(!data){ console.error(r.error); return; }
+    }
+    ME = data.nome;
+    meDocId = user.id;
+    students[ME] = linhaParaAluno(data);
+  }
+
+  // ---------- progresso pessoal: nível, sequência e desafios ----------
+  const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+
+  // Nível pelos pontos: o nível 1 vai de 0 a 99 pts, o 2 precisa de +150, o 3 de +200... (cada nível custa 50 pts a mais)
+  function calcNivel(pts){
+    let nivel = 1, inicio = 0, custo = 100;
+    while(pts >= inicio + custo){ inicio += custo; custo += 50; nivel++; }
+    return { nivel, noNivel: pts - inicio, custo, faltam: inicio + custo - pts };
+  }
+
+  // desafios do mês atual, contados só com as atividades do próprio aluno
+  function progressoDesafios(ats){
+    const agora = new Date();
+    let km = 0, treinos = 0, peladas = 0;
+    ats.forEach(r=>{
+      if(!r.data) return;
+      const d = new Date(r.data);
+      if(d.getMonth() !== agora.getMonth() || d.getFullYear() !== agora.getFullYear()) return;
+      if(r.tipo === 'corrida' || r.tipo === 'ciclismo') km += (r.duracao || 0) / 10; // 10 min = 1 km
+      if(r.tipo === 'musculacao') treinos++;
+      if(r.tipo === 'futebol') peladas++;
+    });
+    return { km: +km.toFixed(1), treinos, peladas };
+  }
+
+  function pintaDesafio(id, valor, meta, texto){
+    const ok = valor >= meta;
+    const frac = document.getElementById(id + 'Frac');
+    frac.textContent = ok ? 'Concluído ✓' : texto;
+    frac.style.color = ok ? 'var(--green)' : '';
+    document.getElementById(id + 'Bar').style.width = Math.min(100, valor / meta * 100) + '%';
+  }
+
+  function pintarDesafiosNaTela(){
+    const aluno = students[ME];
+    const ats = (aluno && aluno.atividades) || [];
+
+    // nível e barra de progresso
+    const nv = calcNivel(aluno ? totalPts(aluno) : 0);
+    document.getElementById('levelLabel').textContent = 'Atleta Nível ' + nv.nivel;
+    document.getElementById('perfilLevel').textContent = 'Atleta Nível ' + nv.nivel;
+    document.getElementById('levelBar').style.width = (nv.noNivel / nv.custo * 100) + '%';
+    document.getElementById('nextLevel').textContent = 'Faltam ' + nv.faltam + ' pontos para o nível ' + (nv.nivel + 1);
+
+    // desafios do mês
+    const p = progressoDesafios(ats);
+    marathonKm = p.km; forceCount = p.treinos; soccerCount = p.peladas;
+    const mes = MESES[new Date().getMonth()];
+    document.getElementById('marathonTitle').textContent = 'Maratona de ' + mes.charAt(0).toUpperCase() + mes.slice(1);
+    pintaDesafio('marathon', marathonKm, marathonGoal, marathonKm.toString().replace('.', ',') + ' / ' + marathonGoal + ' km');
+    pintaDesafio('force', forceCount, forceGoal, forceCount + '/' + forceGoal);
+    pintaDesafio('soccer', soccerCount, soccerGoal, soccerCount + '/' + soccerGoal);
+  }
+
+  // ---------- navegação ----------
+  function goScreen(id){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById('screen-'+id).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.s===id));
+    // a barra inferior não deve aparecer nas telas de login/cadastro (aluno ainda não identificado)
+    document.querySelector('.bottom-nav').style.display = (id==='login' || id==='cadastro' || id==='termos') ? 'none' : 'flex';
+    if(id==='ranking') renderRanking();
+    if(id==='feed') carregarFeed(true);
+    if(id==='historico') renderHistorico();
+    if(id==='conquistas') renderConquistas();
+  }
+
+  // ---------- feed de fotos ----------
+  // Lê da tabela "publicacoes" (veja feed_supabase.sql). Se ela ainda não existir, monta o feed
+  // a partir das atividades salvas na tabela "alunos", então as fotos antigas aparecem de qualquer forma.
+  const FEED_POR_PAGINA = 12;
+  let feedPagina = 0, feedFim = false, feedCarregando = false, feedGer = 0;
+  let feedTabela = null, feedFallback = null, feedObs = null;
+
+  function escFeed(t){
+    return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function listaDeFotos(alunos){
+    const out = [];
+    alunos.forEach(a => (a.atividades || []).forEach(r => {
+      if(r.foto_url) out.push({ aluno_nome:a.nome, atividade:r.label || '', imagem_url:r.foto_url, criado_em:r.data });
+    }));
+    return out.sort((x, y) => new Date(y.criado_em) - new Date(x.criado_em));
+  }
+
+  async function buscarPublicacoes(de, ate){
+    if(useFirebase && feedTabela !== false){
+      const { data, error } = await sb.from('publicacoes')
+        .select('id, aluno_nome, atividade, imagem_url, criado_em')
+        .order('criado_em', { ascending:false }).range(de, ate);
+      if(!error){ feedTabela = true; return data || []; }
+      console.warn('Tabela "publicacoes" indisponível, usando as atividades dos alunos:', error.message);
+      feedTabela = false;
+    }
+    if(!feedFallback){
+      if(useFirebase){
+        const { data, error } = await sb.from('alunos').select('nome, atividades');
+        if(error) throw error;
+        feedFallback = listaDeFotos(data || []);
+      } else {
+        feedFallback = listaDeFotos(Object.entries(students).map(([nome, s]) => ({ nome, atividades:s.atividades })));
+      }
+    }
+    return feedFallback.slice(de, ate + 1);
+  }
+
+  function cartaoFeed(p){
+    if(!/^(https?:|blob:)/.test(p.imagem_url || '')) return '';
+    const d = p.criado_em ? new Date(p.criado_em).toLocaleDateString('pt-BR') : '';
+    const info = (p.atividade ? p.atividade + ' • ' : '') + d;
+    return `<button class="feed-item" data-url="${escFeed(p.imagem_url)}" data-nome="${escFeed(p.aluno_nome)}" data-info="${escFeed(info)}">
+      <img src="${escFeed(p.imagem_url)}" loading="lazy" alt="Foto de ${escFeed(p.aluno_nome)}">
+      <div class="feed-cap"><b>${escFeed(p.aluno_nome)}</b><span>${escFeed(d)}</span></div>
+    </button>`;
+  }
+
+  async function carregarFeed(reiniciar){
+    if(feedCarregando && !reiniciar) return;
+    const grade = document.getElementById('feedGrid'), msg = document.getElementById('feedMsg');
+    if(reiniciar){ feedGer++; feedPagina = 0; feedFim = false; feedFallback = null; grade.innerHTML = ''; msg.textContent = 'Carregando fotos...'; }
+    if(feedFim) return;
+    const ger = feedGer;
+    feedCarregando = true;
+    try{
+      const de = feedPagina * FEED_POR_PAGINA;
+      const lote = await buscarPublicacoes(de, de + FEED_POR_PAGINA - 1);
+      if(ger !== feedGer) return; // o usuário reabriu o feed enquanto carregava
+      grade.insertAdjacentHTML('beforeend', lote.map(cartaoFeed).join(''));
+      feedPagina++;
+      if(lote.length < FEED_POR_PAGINA) feedFim = true;
+      msg.textContent = !grade.children.length ? 'Ainda não há fotos publicadas.' : (feedFim ? '' : 'Carregando mais...');
+    }catch(e){
+      if(ger !== feedGer) return;
+      console.error('ERRO FEED:', e);
+      msg.textContent = 'Não foi possível carregar o feed.';
+      feedFim = true;
+    }finally{
+      if(ger === feedGer){
+        feedCarregando = false;
+        // se o fim da lista ainda está visível, o observador precisa disparar de novo
+        const sentinela = document.getElementById('feedSentinel');
+        if(feedObs && !feedFim){ feedObs.unobserve(sentinela); feedObs.observe(sentinela); }
+      }
+    }
+  }
+
+  function fecharFoto(){ document.getElementById('lightbox').classList.remove('show'); }
+
+  function iniciarFeed(){
+    const grade = document.getElementById('feedGrid');
+    grade.addEventListener('click', e => {
+      const item = e.target.closest('.feed-item');
+      if(!item) return;
+      document.getElementById('lbImg').src = item.dataset.url;
+      document.getElementById('lbNome').textContent = item.dataset.nome;
+      document.getElementById('lbInfo').textContent = item.dataset.info;
+      document.getElementById('lightbox').classList.add('show');
+    });
+    // foto que não carrega (apagada do Storage, por exemplo) some do mural
+    grade.addEventListener('error', e => {
+      if(e.target.tagName === 'IMG'){ const it = e.target.closest('.feed-item'); if(it) it.remove(); }
+    }, true);
+    // carrega mais fotos conforme a pessoa rola
+    feedObs = new IntersectionObserver(es => {
+      if(es.some(x => x.isIntersecting) && !feedFim) carregarFeed(false);
+    }, { root:document.getElementById('feedScroll'), rootMargin:'200px' });
+    feedObs.observe(document.getElementById('feedSentinel'));
+  }
+
+  // ---------- ranking ----------
+  function renderTabs(){
+    document.getElementById('tabs').innerHTML = Object.keys(CATS).map(k=>
+      `<button class="tab ${k===activeTab?'active':''}" onclick="setTab('${k}')">${CATS[k]}</button>`
+    ).join('');
+  }
+  function setTab(k){ activeTab = k; renderTabs(); renderRanking(); }
+
+  function medalColor(pos){ return pos===1?'var(--gold)': pos===2?'var(--silver)': 'var(--bronze)'; }
+
+  function renderRanking(){
+    const entries = Object.entries(students).map(([name,s])=>({
+      name, turma:s.turma, color:s.color,
+      pts: activeTab==='geral' ? totalPts(s) : s[activeTab]
+    })).sort((a,b)=>b.pts-a.pts);
+
+    const top3 = entries.slice(0,3);
+    const order = [1,0,2]; // 2nd, 1st, 3rd visual order
+    const podium = document.getElementById('podium');
+    podium.innerHTML = order.filter(i=>top3[i]).map(i=>{
+      const e = top3[i]; const pos = i+1;
+      return `
+        <div class="podium-item ${pos===1?'first':''}">
+          <div class="podium-avatar" style="background:${e.color}">
+            ${initials(e.name)}
+            <div class="rank-badge" style="background:${medalColor(pos)}">${pos}</div>
+          </div>
+          <div class="nm">${e.name}</div>
+          <div class="cl">${e.turma}</div>
+          <div class="pt">${e.pts} pts</div>
+        </div>`;
+    }).join('');
+
+    const rest = entries.slice(3);
+    document.getElementById('rankList').innerHTML = rest.map((e,idx)=>`
+      <div class="rank-row ${e.name===ME?'me':''}">
+        <div class="rank-pos">${idx+4}</div>
+        <div class="rank-avatar" style="background:${e.color}">${initials(e.name)}</div>
+        <div class="rank-info">
+          <div class="nm">${e.name}${e.name===ME?' (você)':''}</div>
+          <div class="cl">${e.turma}</div>
+        </div>
+        <div class="rank-pts">${e.pts} pts</div>
+      </div>
+    `).join('');
+
+    const pos = entries.findIndex(e=>e.name===ME)+1;
+    document.getElementById('rankNum').textContent = '#'+pos;
+  }
+
+  // ---------- registrar ----------
+  function renderActivityGrid(){
+    document.getElementById('activityGrid').innerHTML = ACTS.map(a=>`
+      <div class="activity-opt ${a.key===selectedActivity?'sel':''}" onclick="selectActivity('${a.key}')">
+        <svg class="icon" viewBox="0 0 24 24" style="margin:0 auto 8px;">${a.icon}</svg>
+        <div class="lbl">${a.label}</div>
+      </div>
+    `).join('');
+  }
+  function selectActivity(key){
+    if(cronoEstado !== "parado") return; // não troca a atividade com o cronômetro em uso
+    selectedActivity = key; renderActivityGrid();
+  }
+  function changeDuration(delta){
+    duration = Math.max(5, duration + delta);
+    document.getElementById('durationVal').textContent = duration + ' minutos';
+  }
+
+  // ---------- cronômetro ----------
+  function pad2(n){ return String(n).padStart(2,'0'); }
+  function formataCrono(seg){
+    return pad2(Math.floor(seg/3600)) + ':' + pad2(Math.floor((seg%3600)/60)) + ':' + pad2(seg%60);
+  }
+  function hhmm(ts){ const d = new Date(ts); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+
+  function mostrarEstadoCrono(){
+    const mostra = (id, v) => { document.getElementById(id).style.display = v ? '' : 'none'; };
+    mostra('timerCard', cronoEstado !== 'parado');
+    mostra('iniciarBtn', cronoEstado === 'parado');
+    mostra('finalizarBtn', cronoEstado === 'rodando');
+    mostra('comprovarBtn', cronoEstado === 'finalizado');
+    mostra('descartarBtn', cronoEstado === 'finalizado');
+    document.getElementById('locSelect').disabled = (cronoEstado !== 'parado');
+  }
+
+  function iniciarCronometro(){
+    cronoEstado = 'rodando';
+    // já pede a permissão de localização agora, para a foto não travar depois
+    if(navigator.geolocation) navigator.geolocation.getCurrentPosition(()=>{}, ()=>{}, { timeout:10000 });
+    cronoInicio = Date.now();
+    document.getElementById('timerVal').textContent = '00:00:00';
+    document.getElementById('timerSub').textContent = 'Cronômetro em andamento';
+    clearInterval(cronoTimer);
+    cronoTimer = setInterval(()=>{
+      document.getElementById('timerVal').textContent = formataCrono(Math.floor((Date.now()-cronoInicio)/1000));
+    }, 500);
+    mostrarEstadoCrono();
+  }
+
+  function finalizarCronometro(){
+    clearInterval(cronoTimer);
+    cronoFim = Date.now();
+    cronoEstado = 'finalizado';
+    const seg = Math.floor((cronoFim - cronoInicio)/1000);
+    duration = Math.max(1, Math.round(seg/60)); // minutos usados na pontuação
+    const act = ACTS.find(a=>a.key===selectedActivity);
+    document.getElementById('timerVal').textContent = duration + ' min';
+    document.getElementById('timerSub').textContent = hhmm(cronoInicio) + ' → ' + hhmm(cronoFim) + ' • ' + act.label;
+    mostrarEstadoCrono();
+  }
+
+  function resetarCronometro(){
+    clearInterval(cronoTimer);
+    cronoEstado = 'parado';
+    cronoInicio = 0; cronoFim = 0;
+    duration = 45;
+    document.getElementById('durationVal').textContent = duration + ' minutos';
+    mostrarEstadoCrono();
+  }
+
+  function descartarAtividade(){
+    if(enviandoAtividade) return;
+    resetarCronometro();
+  }
+
+  // ---------- câmera com carimbo (modalidade, horário, duração e localização) ----------
+  let camStream = null, camWatch = null, camPos = null, fotoBlob = null, fotoMeta = null;
+
+  function camMsg(txt, erro){
+    const el = document.getElementById('camMsg');
+    el.textContent = txt || '';
+    el.classList.toggle('erro', !!erro);
+  }
+  function camGps(txt, estado){
+    const el = document.getElementById('camGps');
+    el.textContent = txt;
+    el.classList.toggle('ok', estado === 'ok');
+    el.classList.toggle('erro', estado === 'erro');
+  }
+  function camEstado(modo){
+    const live = modo === 'live';
+    document.getElementById('camVideo').style.display = live ? '' : 'none';
+    document.getElementById('camPreview').style.display = live ? 'none' : '';
+    document.getElementById('camBarLive').style.display = live ? '' : 'none';
+    document.getElementById('camBarPreview').style.display = live ? 'none' : '';
+  }
+  // erros de comprovação aparecem na câmera quando ela está aberta; senão, no toast
+  function aviso(msg, erro){
+    if(document.getElementById('cameraModal').classList.contains('show')) camMsg(msg, erro);
+    else mostrarToast(msg, erro);
+  }
+  function erroGps(e){
+    if(e && e.code === 1) return 'Localização bloqueada. Permita o acesso à localização para comprovar.';
+    if(e && e.code === 3) return 'Demorou para obter a localização. Vá para um local aberto e aguarde.';
+    return 'Não foi possível obter a localização.';
+  }
+
+  async function abrirCamera(){
+    if(enviandoAtividade) return;
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      mostrarToast('Este navegador não permite usar a câmera (o site precisa estar em HTTPS).', true); return;
+    }
+    if(!navigator.geolocation){
+      mostrarToast('Este navegador não permite obter a localização.', true); return;
+    }
+    fotoBlob = null; fotoMeta = null; camPos = null;
+    document.getElementById('cameraModal').classList.add('show');
+    camEstado('live'); camMsg('');
+    camGps('Obtendo localização...', '');
+    camWatch = navigator.geolocation.watchPosition(
+      p => { camPos = p; camGps('Localização ok (±' + Math.round(p.coords.accuracy) + ' m)', 'ok'); },
+      e => { camPos = null; camGps(erroGps(e), 'erro'); },
+      { enableHighAccuracy:true, maximumAge:5000, timeout:20000 }
+    );
+    try{
+      camStream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ ideal:'environment' }, width:{ ideal:1280 } }, audio:false });
+      const v = document.getElementById('camVideo');
+      v.srcObject = camStream;
+      await v.play();
+    }catch(e){
+      console.error('ERRO CÂMERA:', e);
+      fecharCamera();
+      mostrarToast('Não foi possível abrir a câmera. Permita o acesso e tente de novo.', true);
+    }
+  }
+
+  function fecharCamera(){
+    if(enviandoAtividade) return;
+    if(camWatch !== null){ navigator.geolocation.clearWatch(camWatch); camWatch = null; }
+    if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream = null; }
+    document.getElementById('camVideo').srcObject = null;
+    const img = document.getElementById('camPreview');
+    if(img.src && img.src.startsWith('blob:')) URL.revokeObjectURL(img.src);
+    img.removeAttribute('src');
+    document.getElementById('cameraModal').classList.remove('show');
+    fotoBlob = null; fotoMeta = null; camPos = null;
+  }
+
+  function refazerFoto(){
+    if(enviandoAtividade) return;
+    fotoBlob = null; fotoMeta = null;
+    camMsg('');
+    camEstado('live');
+  }
+
+  // desenha o carimbo na parte de baixo da foto (fica gravado na própria imagem)
+  function carimbar(ctx, w, h, linhas){
+    const fs = Math.max(14, Math.round(Math.min(w, h) / 26));
+    const pad = Math.round(fs * 0.8), lh = Math.round(fs * 1.4);
+    const bh = pad * 2 + lh * linhas.length;
+    const grad = ctx.createLinearGradient(0, h - bh - fs, 0, h);
+    grad.addColorStop(0, 'rgba(0,0,0,0)');
+    grad.addColorStop(0.25, 'rgba(0,0,0,.65)');
+    grad.addColorStop(1, 'rgba(0,0,0,.85)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, h - bh - fs, w, bh + fs);
+    ctx.fillStyle = '#fff';
+    ctx.textBaseline = 'top';
+    linhas.forEach((t, i) => {
+      let tam = i === 0 ? Math.round(fs * 1.2) : fs;
+      const peso = i === 0 ? '800 ' : '600 ';
+      ctx.font = peso + tam + 'px Inter, Arial, sans-serif';
+      while(ctx.measureText(t).width > w - pad * 2 && tam > 9){
+        tam -= 1; ctx.font = peso + tam + 'px Inter, Arial, sans-serif';
+      }
+      ctx.fillText(t, pad, h - bh + pad + i * lh);
+    });
+  }
+
+  function dataBR(ts){ const d = new Date(ts); return pad2(d.getDate()) + '/' + pad2(d.getMonth()+1) + '/' + d.getFullYear(); }
+
+  function tirarFoto(){
+    const v = document.getElementById('camVideo');
+    if(!v.videoWidth){ camMsg('A câmera ainda está iniciando.', true); return; }
+    if(!camPos || Date.now() - camPos.timestamp > 60000){
+      camMsg('Aguarde a localização ser obtida para tirar a foto.', true); return;
+    }
+    const esc = Math.min(1, 1280 / Math.max(v.videoWidth, v.videoHeight));
+    const w = Math.round(v.videoWidth * esc), h = Math.round(v.videoHeight * esc);
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(v, 0, 0, w, h);
+
+    const act = ACTS.find(a => a.key === selectedActivity);
+    const agora = new Date();
+    const lat = camPos.coords.latitude, lon = camPos.coords.longitude, prec = Math.round(camPos.coords.accuracy);
+    const local = document.getElementById('locSelect').value;
+    const hs = pad2(agora.getHours()) + ':' + pad2(agora.getMinutes()) + ':' + pad2(agora.getSeconds());
+    carimbar(ctx, w, h, [
+      act.label.toUpperCase() + ' • ' + duration + ' min',
+      dataBR(cronoInicio) + ' • ' + hhmm(cronoInicio) + ' → ' + hhmm(cronoFim),
+      'Local: ' + local,
+      'Lat ' + lat.toFixed(5) + '  Lon ' + lon.toFixed(5) + '  (±' + prec + ' m)',
+      (ME || 'Aluno') + ' • foto às ' + hs
+    ]);
+    fotoMeta = { lat:+lat.toFixed(6), lon:+lon.toFixed(6), precisao:prec, foto_em:agora.toISOString(), inicio:new Date(cronoInicio).toISOString(), fim:new Date(cronoFim).toISOString() };
+
+    c.toBlob(b => {
+      if(!b){ camMsg('Falha ao gerar a foto. Tente de novo.', true); fotoMeta = null; return; }
+      fotoBlob = b;
+      const img = document.getElementById('camPreview');
+      if(img.src && img.src.startsWith('blob:')) URL.revokeObjectURL(img.src);
+      img.src = URL.createObjectURL(b);
+      camMsg('Confira a foto e envie.', false);
+      camEstado('preview');
+    }, 'image/jpeg', 0.85);
+  }
+
+  // mostra uma mensagem rápida (toast); erro=true deixa o aviso vermelho
+  function mostrarToast(msg, erro){
+    const toast = document.getElementById('flashToast');
+    toast.textContent = msg;
+    toast.classList.toggle('erro', !!erro);
+    toast.classList.add('show');
+    clearTimeout(window._t);
+    window._t = setTimeout(()=>toast.classList.remove('show'), erro ? 4000 : 2600);
+  }
+
+  // envia a foto de comprovação para o bucket "comprovacoes" e devolve a URL pública
+  async function enviarFotoComprovacao(arquivo){
+    if(!useFirebase){
+      // sem banco conectado: não há Storage, usa uma URL temporária só para a demonstração
+      return URL.createObjectURL(arquivo);
+    }
+    let ext = (arquivo.name && arquivo.name.includes('.')) ? arquivo.name.split('.').pop().toLowerCase() : '';
+    if(!ext || ext.length > 5){
+      ext = ((arquivo.type || '').split('/')[1] || 'jpg').toLowerCase();
+    }
+    if(ext === 'jpeg') ext = 'jpg';
+    const nomeArquivo = meDocId + '_' + Date.now() + '.' + ext;
+    const { error: erroUpload } = await sb.storage.from('comprovacoes').upload(nomeArquivo, arquivo, {
+      contentType: arquivo.type || 'image/jpeg',
+      upsert: false
+    });
+    if(erroUpload) throw erroUpload;
+    const { data } = sb.storage.from('comprovacoes').getPublicUrl(nomeArquivo);
+    if(!data || !data.publicUrl) throw new Error('Não foi possível obter a URL da foto.');
+    return data.publicUrl;
+  }
+
+  async function registerActivity(){
+    if(enviandoAtividade) return;
+
+    const act = ACTS.find(a=>a.key===selectedActivity);
+    const pts = duration * 2; // 1 minuto = 2 pontos, para qualquer atividade
+    const local = document.getElementById('locSelect').value;
+
+    // exige a foto tirada na câmera (com o carimbo)
+    const arquivo = fotoBlob;
+    if(!arquivo || !fotoMeta){
+      aviso('Tire a foto para comprovar a atividade.', true);
+      return;
+    }
+
+    enviandoAtividade = true;
+    const btnEnviar = document.getElementById('camEnviar');
+    btnEnviar.disabled = true;
+    btnEnviar.textContent = 'Enviando...';
+
+    try{
+      // 1. envia a foto para o bucket "comprovacoes" do Supabase e pega a URL pública
+      let fotoUrl = '';
+      try{
+        fotoUrl = await enviarFotoComprovacao(arquivo);
+      }catch(e){
+        console.error("ERRO UPLOAD FOTO:", e);
+        const detalhe = (e && e.message) ? ' (' + e.message + ')' : '';
+        aviso('Falha ao enviar a foto' + detalhe + '. Tente novamente.', true);
+        return;
+      }
+
+      // 2. atualiza os pontos do aluno (na memória e, se houver, no banco)
+      const antes = new Set(conquistasFeitas(students[ME].atividades || []));
+      const nivelAntes = calcNivel(totalPts(students[ME])).nivel;
+      const registro = {
+        tipo:act.key, label:act.label, cat:act.cat, duracao:duration, pontos:pts, local,
+        data:new Date().toISOString(), foto_url:fotoUrl,
+        lat:fotoMeta.lat, lon:fotoMeta.lon, precisao:fotoMeta.precisao,
+        inicio:fotoMeta.inicio, fim:fotoMeta.fim, foto_em:fotoMeta.foto_em
+      };
+      students[ME][act.cat] += pts;
+      students[ME].pontos = totalPts(students[ME]);
+      students[ME].atividades = students[ME].atividades || [];
+      students[ME].atividades.push(registro);
+      if(useFirebase){
+        const { error } = await sb.from('alunos').update({
+          corrida: students[ME].corrida,
+          musculacao: students[ME].musculacao,
+          outros: students[ME].outros,
+          pontos: students[ME].pontos,
+          atividades: students[ME].atividades,
+        }).eq('id', meDocId);
+        if(error){
+          console.error(error);
+          // desfaz a alteração local para não ficar diferente do banco
+          students[ME].atividades.pop();
+          students[ME][act.cat] -= pts;
+          students[ME].pontos = totalPts(students[ME]);
+          aviso('Erro ao salvar a atividade: ' + (error.message || 'tente novamente.'), true);
+          return;
+        }
+      }
+      // registra a publicação no feed (se a tabela ainda não existir, o feed usa as atividades dos alunos)
+      if(useFirebase){
+        const { error: erroPub } = await sb.from('publicacoes').insert({
+          user_id: meDocId, aluno_nome: ME, atividade: act.label, imagem_url: fotoUrl
+        });
+        if(erroPub) console.warn('Não foi possível registrar no feed:', erroPub.message);
+      }
+      document.getElementById('activitiesNum').textContent = students[ME].atividades.length;
+
+      // 3. nível, sequência e desafios são recalculados a partir das atividades deste aluno
+      pintarDesafiosNaTela();
+
+      // 4. atualiza a posição no ranking mostrada na home
+      const pos = Object.entries(students).sort((a,b)=>totalPts(b[1])-totalPts(a[1])).map(e=>e[0]).indexOf(ME)+1;
+      document.getElementById('rankNum').textContent = '#'+pos;
+
+      // 5. fecha a câmera, zera o cronômetro e avisa (incluindo conquistas novas)
+      enviandoAtividade = false;
+      fecharCamera();
+      resetarCronometro();
+      const novas = CONQUISTAS.filter(c => conquistasFeitas(students[ME].atividades).includes(c.id) && !antes.has(c.id));
+      let msg = `+${pts} pontos em ${act.label}!`;
+      const nivelDepois = calcNivel(totalPts(students[ME])).nivel;
+      if(nivelDepois > nivelAntes) msg += ' Você subiu para o nível ' + nivelDepois + '!';
+      if(novas.length) msg += ' Conquista: ' + novas.map(c=>c.titulo).join(', ');
+      mostrarToast(msg, false);
+    }catch(e){
+      console.error("ERRO AO REGISTRAR:", e);
+      aviso('Erro ao registrar a atividade: ' + ((e && e.message) || 'tente novamente.'), true);
+    }finally{
+      enviandoAtividade = false;
+      btnEnviar.disabled = false;
+      btnEnviar.textContent = 'Enviar comprovação';
+    }
+  }
+
+  // ---------- conquistas ----------
+  const KM_POR_MIN = 0.1; // mesma estimativa dos desafios: 10 min de corrida = 1 km
+  const ICO = {
+    corrida: ACTS.find(a=>a.key==='corrida').icon,
+    futebol: ACTS.find(a=>a.key==='futebol').icon,
+    musculacao: ACTS.find(a=>a.key==='musculacao').icon,
+    ciclismo: ACTS.find(a=>a.key==='ciclismo').icon,
+    volei: ACTS.find(a=>a.key==='volei').icon,
+    trofeu: '<path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 01-10 0V4z"/><path d="M5 4H3v2a4 4 0 004 4M19 4h2v2a4 4 0 01-4 4"/>',
+    estrela: '<polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9"/>',
+    fogo: '<path d="M12 2s5 4 5 9a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z"/>',
+    relogio: '<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>',
+  };
+
+  function estatConq(ats){
+    const minTipo = {}, qtdTipo = {};
+    let maior = 0, pontos = 0;
+    const dias = new Set();
+    ats.forEach(r=>{
+      minTipo[r.tipo] = (minTipo[r.tipo]||0) + (r.duracao||0);
+      qtdTipo[r.tipo] = (qtdTipo[r.tipo]||0) + 1;
+      maior = Math.max(maior, r.duracao||0);
+      pontos += r.pontos||0;
+      if(r.data){ const d = new Date(r.data); dias.add(Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())/86400000)); }
+    });
+    const ord = [...dias].sort((a,b)=>a-b);
+    let seq = 0, melhor = 0;
+    ord.forEach((d,i)=>{ seq = (i>0 && d===ord[i-1]+1) ? seq+1 : 1; melhor = Math.max(melhor, seq); });
+    return {
+      total: ats.length, minTipo, qtdTipo, maior, pontos, melhorSeq: melhor,
+      km: (minTipo.corrida||0) * KM_POR_MIN,
+      modalidades: Object.keys(qtdTipo).length,
+    };
+  }
+
+  // valor(st) = progresso atual; meta = valor para concluir; un = unidade mostrada
+  const CONQUISTAS = [
+    { id:'primeiro',  titulo:'Primeiro passo',     desc:'Registre sua primeira atividade',       icon:ICO.estrela,    cor:'#0E8C4B', meta:1,    un:'',    valor:s=>s.total },
+    { id:'km5',       titulo:'Corra 5 km',         desc:'Acumule 5 km de corrida',               icon:ICO.corrida,    cor:'#0E8C4B', meta:5,    un:'km',  valor:s=>s.km },
+    { id:'km10',      titulo:'Corra 10 km',        desc:'Acumule 10 km de corrida',              icon:ICO.corrida,    cor:'#0E8C4B', meta:10,   un:'km',  valor:s=>s.km },
+    { id:'km21',      titulo:'Meia maratona',      desc:'Acumule 21 km de corrida',              icon:ICO.corrida,    cor:'#0E8C4B', meta:21,   un:'km',  valor:s=>s.km },
+    { id:'km42',      titulo:'Maratonista',        desc:'Acumule 42 km de corrida',              icon:ICO.trofeu,     cor:'#F0A93A', meta:42,   un:'km',  valor:s=>s.km },
+    { id:'fut30',     titulo:'Boleiro',            desc:'Jogue futebol por 30 minutos',          icon:ICO.futebol,    cor:'#F5871F', meta:30,   un:'min', valor:s=>s.minTipo.futebol||0 },
+    { id:'fut120',    titulo:'Craque de campo',    desc:'Jogue futebol por 120 minutos',         icon:ICO.futebol,    cor:'#F5871F', meta:120,  un:'min', valor:s=>s.minTipo.futebol||0 },
+    { id:'musc5',     titulo:'Rato de academia',   desc:'Faça 5 treinos de musculação',          icon:ICO.musculacao, cor:'#3B82F6', meta:5,    un:'',    valor:s=>s.qtdTipo.musculacao||0 },
+    { id:'musc20',    titulo:'Monstro da força',   desc:'Faça 20 treinos de musculação',         icon:ICO.musculacao, cor:'#3B82F6', meta:20,   un:'',    valor:s=>s.qtdTipo.musculacao||0 },
+    { id:'bike60',    titulo:'Pedal firme',        desc:'Pedale por 60 minutos no total',        icon:ICO.ciclismo,   cor:'#9B59B6', meta:60,   un:'min', valor:s=>s.minTipo.ciclismo||0 },
+    { id:'volei30',   titulo:'Jogador de vôlei',   desc:'Jogue vôlei por 30 minutos',            icon:ICO.volei,      cor:'#E0503A', meta:30,   un:'min', valor:s=>s.minTipo.volei||0 },
+    { id:'multi',     titulo:'Multiesportista',    desc:'Pratique 4 modalidades diferentes',     icon:ICO.estrela,    cor:'#0E8C4B', meta:4,    un:'',    valor:s=>s.modalidades },
+    { id:'folego',    titulo:'Fôlego de ferro',    desc:'Faça uma atividade de 60 minutos',      icon:ICO.relogio,    cor:'#0E8C4B', meta:60,   un:'min', valor:s=>s.maior },
+    { id:'seq3',      titulo:'Pegando o ritmo',    desc:'Treine 3 dias seguidos',                icon:ICO.fogo,       cor:'#F5871F', meta:3,    un:'dias',valor:s=>s.melhorSeq },
+    { id:'seq7',      titulo:'Semana de fogo',     desc:'Treine 7 dias seguidos',                icon:ICO.fogo,       cor:'#E0503A', meta:7,    un:'dias',valor:s=>s.melhorSeq },
+    { id:'pts500',    titulo:'500 pontos',         desc:'Alcance 500 pontos',                    icon:ICO.trofeu,     cor:'#AEB8B2', meta:500,  un:'pts', valor:s=>s.pontos },
+    { id:'pts1000',   titulo:'1000 pontos',        desc:'Alcance 1000 pontos',                   icon:ICO.trofeu,     cor:'#F0A93A', meta:1000, un:'pts', valor:s=>s.pontos },
+  ];
+
+  function conquistasFeitas(ats){
+    const st = estatConq(ats);
+    return CONQUISTAS.filter(c => c.valor(st) >= c.meta).map(c => c.id);
+  }
+
+  function fmtNum(n){ return (Math.round(n*10)/10).toString().replace('.', ','); }
+
+  function renderConquistas(){
+    const ats = (students[ME] && students[ME].atividades) || [];
+    const st = estatConq(ats);
+    const feitas = CONQUISTAS.filter(c => c.valor(st) >= c.meta).length;
+    document.getElementById('conqResumo').innerHTML = `
+      <h3>${feitas} de ${CONQUISTAS.length} conquistas</h3>
+      <div class="school">Continue treinando para desbloquear todas</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${feitas/CONQUISTAS.length*100}%"></div></div>`;
+    document.getElementById('conqLista').innerHTML = CONQUISTAS.map(c=>{
+      const v = c.valor(st), ok = v >= c.meta;
+      const pct = Math.min(100, v/c.meta*100);
+      const un = c.un ? ' ' + c.un : '';
+      const frac = ok ? '' : `<div class="challenge-frac">${fmtNum(v)}/${c.meta}${un}</div>`;
+      const check = ok ? '<div class="conq-check"><svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>' : '';
+      return `
+      <div class="challenge-card conq-card ${ok?'':'bloq'}" style="margin-top:10px;">
+        <div class="challenge-icon" style="background:${c.cor};">
+          <svg class="icon" viewBox="0 0 24 24" style="stroke:#fff;">${c.icon}</svg>
+        </div>
+        <div class="challenge-body">
+          <div class="t">${c.titulo}</div>
+          <div class="s">${c.desc}</div>
+          <div class="mini-bar-track"><div class="mini-bar-fill" style="width:${pct}%; background:${c.cor};"></div></div>
+        </div>
+        ${frac}${check}
+      </div>`;
+    }).join('');
+  }
+
+  // ---------- histórico ----------
+  function renderHistorico(){
+    const lista = (students[ME] && students[ME].atividades) ? [...students[ME].atividades].reverse() : [];
+    const el = document.getElementById('historicoList');
+    if(!lista.length){
+      el.innerHTML = '<div class="hist-empty">Nenhuma atividade registrada ainda.</div>';
+      return;
+    }
+    el.innerHTML = lista.map(r=>{
+      const dataFmt = r.data ? new Date(r.data).toLocaleDateString('pt-BR') : '';
+      const act = ACTS.find(a=>a.key===r.tipo);
+      const fotoBtn = r.foto_url
+        ? `<a class="btn-foto" href="${String(r.foto_url).replace(/"/g,'&quot;')}" target="_blank" rel="noopener noreferrer">Ver foto</a>`
+        : '';
+      const localBtn = (typeof r.lat === 'number' && typeof r.lon === 'number')
+        ? ` <a class="btn-foto" href="https://www.google.com/maps?q=${r.lat},${r.lon}" target="_blank" rel="noopener noreferrer">Ver local</a>`
+        : '';
+      return `
+      <div class="challenge-card">
+        <div class="challenge-icon" style="background:var(--green);">
+          <svg class="icon" viewBox="0 0 24 24" style="stroke:#fff;">${act ? act.icon : ''}</svg>
+        </div>
+        <div class="challenge-body">
+          <div class="t">${r.label}</div>
+          <div class="s">${r.duracao} min${dataFmt ? ' • '+dataFmt : ''}</div>
+          ${fotoBtn}${localBtn}
+        </div>
+        <div class="challenge-frac">+${r.pontos} pts</div>
+      </div>`;
+    }).join('');
+  }
+
+  // ---------- identidade do aluno logado na tela ----------
+  function atualizarIdentidadeNaTela(){
+    const nome = ME || "Aluno";
+    const ini = initials(nome);
+    document.querySelectorAll('.avatar, .big-avatar').forEach(el=>{ el.textContent = ini; });
+    const greet = document.getElementById('greetName');
+    if(greet) greet.textContent = 'Olá, ' + nome.split(' ')[0] + '!';
+    const perfilNome = document.getElementById('profileNome');
+    if(perfilNome) perfilNome.textContent = nome;
+    const perfilEscola = document.getElementById('profileEscola');
+    if(perfilEscola && students[ME] && students[ME].escola) perfilEscola.textContent = students[ME].escola;
+    if(students[ME]) document.getElementById('activitiesNum').textContent = (students[ME].atividades||[]).length;
+  }
+
+  // ---------- autenticação (Supabase Auth) ----------
+  function traduzErroAuth(e){
+    const c = (e && (e.code || e.message)) || '';
+    if(/user_already_exists|email_exists|already registered/i.test(c)) return 'Este e-mail já está cadastrado.';
+    if(/invalid_credentials|Invalid login/i.test(c)) return 'E-mail ou senha incorretos.';
+    if(/weak_password/i.test(c)) return 'Senha muito fraca (mínimo 6 caracteres).';
+    if(/email_address_invalid|invalid.*email/i.test(c)) return 'E-mail inválido.';
+    return 'Não foi possível concluir. Tente novamente.';
+  }
+
+  async function criarConta(){
+    const nome = document.getElementById('cadNome').value.trim();
+    const email = document.getElementById('cadEmail').value.trim();
+    const nascimento = document.getElementById('cadNascimento').value;
+    const escola = document.getElementById('cadEscola').value.trim() || "EMED Senac Campinas";
+    const turma = document.getElementById('cadTurma').value.trim();
+    const senha = document.getElementById('cadSenha').value;
+    const confirmar = document.getElementById('cadConfirmar').value;
+    const erroEl = document.getElementById('cadErro');
+    erroEl.textContent = '';
+
+    if(!nome || !email || !nascimento || !escola || !turma || !senha || !confirmar){
+      erroEl.textContent = 'Preencha todos os campos.'; return;
+    }
+    if(senha.length < 6){
+      erroEl.textContent = 'A senha deve ter pelo menos 6 caracteres.'; return;
+    }
+    if(senha !== confirmar){
+      erroEl.textContent = 'As senhas não coincidem.'; return;
+    }
+    if(!document.getElementById('cadAceite').checked){
+      erroEl.textContent = 'Você precisa aceitar os Termos de Uso para criar a conta.'; return;
+    }
+    if(!useFirebase){
+      // sem banco conectado: cria a conta apenas nesta sessão, para o app continuar navegável
+      if(contasDemo[email]){
+        erroEl.textContent = 'Este e-mail já está cadastrado.'; return;
+      }
+      contasDemo[email] = { senha, nome };
+      students[nome] = { turma, escola, color:"#0E8C4B", corrida:0, musculacao:0, outros:0, pontos:0, atividades:[] };
+      ME = nome; meDocId = slug(nome);
+      document.getElementById('loadingOverlay').classList.remove('hide');
+      await iniciarApp();
+      goScreen('home');
+      return;
+    }
+    document.getElementById('loadingOverlay').classList.remove('hide');
+    try{
+      const { data, error } = await sb.auth.signUp({
+        email, password: senha,
+        options: { data: { nome, nascimento, escola, turma } }
+      });
+      if(error) throw error;
+      if(!data.session){
+        erroEl.textContent = 'Conta criada! Confirme o e-mail para poder entrar.';
+        document.getElementById('loadingOverlay').classList.add('hide');
+      }
+      // se já houver sessão, o onAuthStateChange (no boot) cria o perfil e vai para a Home
+    }catch(e){
+      console.error("ERRO SUPABASE:", e);
+      erroEl.textContent = traduzErroAuth(e);
+      document.getElementById('loadingOverlay').classList.add('hide');
+    }
+  }
+
+  async function fazerLogin(){
+    const email = document.getElementById('loginEmail').value.trim();
+    const senha = document.getElementById('loginSenha').value;
+    const erroEl = document.getElementById('loginErro');
+    erroEl.textContent = '';
+    if(!email || !senha){ erroEl.textContent = 'Informe e-mail e senha.'; return; }
+    if(!useFirebase){
+      // sem banco conectado: valida contra a conta criada nesta sessão
+      const conta = contasDemo[email];
+      if(!conta || conta.senha !== senha){
+        erroEl.textContent = 'E-mail ou senha incorretos.'; return;
+      }
+      ME = conta.nome; meDocId = slug(ME);
+      document.getElementById('loadingOverlay').classList.remove('hide');
+      await iniciarApp();
+      goScreen('home');
+      return;
+    }
+    document.getElementById('loadingOverlay').classList.remove('hide');
+    try{
+      const { error } = await sb.auth.signInWithPassword({ email, password: senha });
+      if(error) throw error;
+      // o onAuthStateChange (no boot) carrega o perfil e leva para a Home
+    }catch(e){
+      erroEl.textContent = traduzErroAuth(e);
+      document.getElementById('loadingOverlay').classList.add('hide');
+    }
+  }
+
+  async function sair(){
+    if(useFirebase) await sb.auth.signOut();
+    location.reload();
+  }
+
+  // ---------- init ----------
+  async function iniciarApp(){
+    document.getElementById('dbBanner').classList.toggle('show', !useFirebase);
+    await carregarAlunos();
+    if(!students[ME]){
+      students[ME] = { turma:"EMED Senac Campinas", color:"#0E8C4B", corrida:0, musculacao:0, outros:0, pontos:0, atividades:[] };
+    }
+    renderTabs();
+    renderActivityGrid();
+    pintarDesafiosNaTela();
+    atualizarIdentidadeNaTela();
+    const pos = Object.entries(students).sort((a,b)=>totalPts(b[1])-totalPts(a[1])).map(e=>e[0]).indexOf(ME)+1;
+    if(pos>0) document.getElementById('rankNum').textContent = '#'+pos;
+    document.getElementById('loadingOverlay').classList.add('hide');
+  }
+
+  async function boot(){
+    // a tela de login é sempre a primeira coisa que aparece ao abrir o site
+    document.getElementById('loadingOverlay').classList.add('hide');
+    goScreen('login');
+
+    if(useFirebase){
+      sb.auth.onAuthStateChange((event, session)=>{
+        if(!session || !(event === 'INITIAL_SESSION' || event === 'SIGNED_IN')) return;
+        if(meDocId === session.user.id) return; // já carregado
+        // setTimeout evita travar o Supabase por chamar o banco dentro do listener
+        setTimeout(async ()=>{
+          document.getElementById('loadingOverlay').classList.remove('hide');
+          await carregarPerfilLogado(session.user);
+          await iniciarApp();
+          goScreen('home');
+        }, 0);
+      });
+    }
+  }
+
+  // funções chamadas pelos onclick do HTML precisam estar no escopo global,
+  // porque este script é um "module" (import do Supabase exige isso)
+  window.goScreen = goScreen;
+  window.setTab = setTab;
+  window.selectActivity = selectActivity;
+  window.changeDuration = changeDuration;
+  window.registerActivity = registerActivity;
+  window.iniciarCronometro = iniciarCronometro;
+  window.finalizarCronometro = finalizarCronometro;
+  window.abrirCamera = abrirCamera;
+  window.descartarAtividade = descartarAtividade;
+  window.fecharCamera = fecharCamera;
+  window.tirarFoto = tirarFoto;
+  window.refazerFoto = refazerFoto;
+  window.fazerLogin = fazerLogin;
+  window.criarConta = criarConta;
+  window.sair = sair;
+  window.fecharFoto = fecharFoto;
+
+  iniciarFeed();
+  boot();
+</script>
+</body>
+</html>
