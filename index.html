@@ -1100,18 +1100,48 @@
     document.getElementById('locSelect').disabled = (cronoEstado !== 'parado');
   }
 
+  // ---- persistência do cronômetro ----
+  // O que vale é o timestamp de início (Date.now()). O tempo mostrado é sempre
+  // Date.now() - cronoInicio; o setInterval só redesenha a tela. O início fica salvo
+  // em localStorage, então sobrevive a tela bloqueada, aba descartada ou recarregada.
+  const CRONO_KEY = 'senac_crono_v1';
+  function salvarCrono(){
+    try{
+      localStorage.setItem(CRONO_KEY, JSON.stringify({
+        uid: meDocId, estado: cronoEstado, inicio: cronoInicio, fim: cronoFim,
+        atividade: selectedActivity, local: document.getElementById('locSelect').value
+      }));
+    }catch(e){}
+  }
+  function limparCrono(){ try{ localStorage.removeItem(CRONO_KEY); }catch(e){} }
+
+  function tickCrono(){
+    if(cronoEstado !== 'rodando') return;
+    const seg = Math.max(0, Math.floor((Date.now() - cronoInicio) / 1000));
+    document.getElementById('timerVal').textContent = formataCrono(seg);
+  }
+  function ligarTickCrono(){
+    clearInterval(cronoTimer);
+    cronoTimer = setInterval(tickCrono, 250);
+    tickCrono();
+  }
+
   function iniciarCronometro(){
     cronoEstado = 'rodando';
     // já pede a permissão de localização agora, para a foto não travar depois
     if(navigator.geolocation) navigator.geolocation.getCurrentPosition(()=>{}, ()=>{}, { timeout:10000 });
     cronoInicio = Date.now();
-    document.getElementById('timerVal').textContent = '00:00:00';
+    cronoFim = 0;
     document.getElementById('timerSub').textContent = 'Cronômetro em andamento';
-    clearInterval(cronoTimer);
-    cronoTimer = setInterval(()=>{
-      document.getElementById('timerVal').textContent = formataCrono(Math.floor((Date.now()-cronoInicio)/1000));
-    }, 500);
+    salvarCrono();
+    ligarTickCrono();
     mostrarEstadoCrono();
+  }
+
+  function mostrarFinalizado(){
+    const act = ACTS.find(a=>a.key===selectedActivity);
+    document.getElementById('timerVal').textContent = duration + ' min';
+    document.getElementById('timerSub').textContent = hhmm(cronoInicio) + ' → ' + hhmm(cronoFim) + ' • ' + act.label;
   }
 
   function finalizarCronometro(){
@@ -1120,9 +1150,8 @@
     cronoEstado = 'finalizado';
     const seg = Math.floor((cronoFim - cronoInicio)/1000);
     duration = Math.max(1, Math.round(seg/60)); // minutos usados na pontuação
-    const act = ACTS.find(a=>a.key===selectedActivity);
-    document.getElementById('timerVal').textContent = duration + ' min';
-    document.getElementById('timerSub').textContent = hhmm(cronoInicio) + ' → ' + hhmm(cronoFim) + ' • ' + act.label;
+    mostrarFinalizado();
+    salvarCrono();
     mostrarEstadoCrono();
   }
 
@@ -1132,8 +1161,38 @@
     cronoInicio = 0; cronoFim = 0;
     duration = 45;
     document.getElementById('durationVal').textContent = duration + ' minutos';
+    limparCrono();
     mostrarEstadoCrono();
   }
+
+  // restaura o cronômetro salvo (chamado depois do login, quando já se sabe quem é o aluno)
+  function restaurarCrono(){
+    let d = null;
+    try{ d = JSON.parse(localStorage.getItem(CRONO_KEY) || 'null'); }catch(e){}
+    if(!d || d.uid !== meDocId || !d.inicio || !ACTS.some(a=>a.key===d.atividade)) return;
+    if(d.estado !== 'rodando' && d.estado !== 'finalizado') return;
+    selectedActivity = d.atividade;
+    renderActivityGrid();
+    const sel = document.getElementById('locSelect');
+    if([...sel.options].some(o=>o.value===d.local)) sel.value = d.local;
+    cronoInicio = d.inicio;
+    if(d.estado === 'rodando'){
+      cronoEstado = 'rodando';
+      document.getElementById('timerSub').textContent = 'Cronômetro em andamento';
+      ligarTickCrono();
+    } else {
+      cronoEstado = 'finalizado';
+      cronoFim = d.fim || Date.now();
+      duration = Math.max(1, Math.round((cronoFim - cronoInicio)/60000));
+      mostrarFinalizado();
+    }
+    mostrarEstadoCrono();
+  }
+
+  // ao voltar para a aba / destravar a tela, recalcula na hora a partir do timestamp
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) tickCrono(); });
+  window.addEventListener('pageshow', tickCrono);
+  window.addEventListener('focus', tickCrono);
 
   function descartarAtividade(){
     if(enviandoAtividade) return;
@@ -1595,7 +1654,7 @@
       ME = nome; meDocId = slug(nome);
       document.getElementById('loadingOverlay').classList.remove('hide');
       await iniciarApp();
-      goScreen('home');
+      goScreen(cronoEstado !== 'parado' ? 'registrar' : 'home');
       return;
     }
     document.getElementById('loadingOverlay').classList.remove('hide');
@@ -1632,7 +1691,7 @@
       ME = conta.nome; meDocId = slug(ME);
       document.getElementById('loadingOverlay').classList.remove('hide');
       await iniciarApp();
-      goScreen('home');
+      goScreen(cronoEstado !== 'parado' ? 'registrar' : 'home');
       return;
     }
     document.getElementById('loadingOverlay').classList.remove('hide');
@@ -1664,6 +1723,7 @@
     atualizarIdentidadeNaTela();
     const pos = Object.entries(students).sort((a,b)=>totalPts(b[1])-totalPts(a[1])).map(e=>e[0]).indexOf(ME)+1;
     if(pos>0) document.getElementById('rankNum').textContent = '#'+pos;
+    restaurarCrono();
     document.getElementById('loadingOverlay').classList.add('hide');
   }
 
@@ -1681,7 +1741,7 @@
           document.getElementById('loadingOverlay').classList.remove('hide');
           await carregarPerfilLogado(session.user);
           await iniciarApp();
-          goScreen('home');
+          goScreen(cronoEstado !== 'parado' ? 'registrar' : 'home');
         }, 0);
       });
     }
