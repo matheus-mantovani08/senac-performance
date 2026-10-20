@@ -453,9 +453,10 @@
         <div class="field-label">Local</div>
         <select class="loc" id="locSelect">
           <option>Quadra do Senac</option>
+          <option>Academia</option>
+          <option>Quadra esportiva</option>
           <option>Pista de corrida</option>
-          <option>Academia do campus</option>
-          <option>Fora da escola</option>
+          <option>Área externa</option>
         </select>
 
         <div class="timer-card" id="timerCard" style="display:none;">
@@ -799,10 +800,13 @@
 
   const ACTS = [
     { key:"corrida", label:"Corrida", cat:"corrida", icon:'<circle cx="13" cy="4" r="2"/><path d="M10.5 21l2-6 2 2 3 6M9 21l2-9-3-3-3 3M4 12l4-3 3 2 4-1"/>' },
+    { key:"caminhada", label:"Caminhada", cat:"outros", icon:'<circle cx="13" cy="4" r="2"/><path d="M12 22l1-7-3-3 1-5M8 12l3-4 4 2 2 4M15 15l2 7"/>' },
     { key:"musculacao", label:"Musculação", cat:"musculacao", icon:'<rect x="2" y="9" width="3" height="6" rx="1"/><rect x="19" y="9" width="3" height="6" rx="1"/><rect x="5" y="10" width="2" height="4"/><rect x="17" y="10" width="2" height="4"/><line x1="7" y1="12" x2="17" y2="12"/>' },
+    { key:"luta", label:"Luta", cat:"outros", icon:'<path d="M7 11V7a2 2 0 014 0v3M11 10V5a2 2 0 014 0v5M15 10V7a2 2 0 014 0v7a7 7 0 01-7 7h-1a6 6 0 01-5-3l-2-4a2 2 0 013-2l2 2"/>' },
     { key:"futebol", label:"Futebol", cat:"outros", icon:'<circle cx="12" cy="12" r="9"/><path d="M12 7l3 2-1 4h-4l-1-4z"/><path d="M12 3v4M6 6l3 3M18 6l-3 3"/>' },
     { key:"ciclismo", label:"Ciclismo", cat:"outros", icon:'<circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6a1 1 0 100-2 1 1 0 000 2zM12 17.5V14l-3-3 4-3 2 3h3"/>' },
     { key:"volei", label:"Vôlei", cat:"outros", icon:'<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 016 15M12 3a9 9 0 00-6 15M3 12h18"/>' },
+    { key:"natacao", label:"Natação", cat:"outros", icon:'<circle cx="16" cy="5" r="2"/><path d="M4 12l5-3 4 2 3-2M2 17c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M2 21c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/>' },
     { key:"outros", label:"Outros", cat:"outros", icon:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>' },
   ];
 
