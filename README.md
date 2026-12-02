@@ -59,7 +59,7 @@ Em breve, serão adicionadas capturas de tela das principais interfaces da aplic
 4. Execute o projeto utilizando o Live Server.
 
 ## Desenvolvido por
-**Pedro Henrique Santos Martins, Matheus Mantovani, Murilo Fantini;
+**Pedro Henrique Santos Martins, Matheus Mantovani Ribeiro, Murilo Fantini Faria;
 
 Projeto acadêmico – Técnico em Informática.
 
