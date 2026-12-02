@@ -44,21 +44,14 @@ O projeto utiliza o Supabase como serviço de backend.
 - **Supabase Authentication:** gerenciamento de cadastro e login dos usuários.
 - **Supabase Database:** armazenamento de informações dos alunos, atividades e pontuação.
 
-## Telas do projeto
-## Telas do projeto
-
-![Tela do projeto](https://github.com/user-attachments/assets/71b27b4e-ef5f-4336-9852-034647a996e4)
-## Telas do projeto
-
 ### Tela inicial
-![Tela inicial](https://github.com/user-attachments/assets/71b27b4e-ef5f-4336-9852-034647a996e4)
+<img src="https://github.com/user-attachments/assets/71b27b4e-ef5f-4336-9852-034647a996e4" width="350">
 
 ### Ranking
-![Ranking](https://github.com/user-attachments/assets/969b1daf-74e6-4375-9b8e-b4bdce48997c)
+<img src="https://github.com/user-attachments/assets/969b1daf-74e6-4375-9b8e-b4bdce48997c" width="350">
+
 ### Registro de atividades
-![Registro de atividades](https://github.com/user-attachments/assets/4818efac-3751-4154-8735-08128265bd2a)
-
-
+<img src="https://github.com/user-attachments/assets/4818efac-3751-4154-8735-08128265bd2a" width="350">
 
 ## Como executar o projeto
 
